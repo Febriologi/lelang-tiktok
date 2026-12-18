@@ -230,7 +230,7 @@ app.get('/', (req, res) => {
 body{font-family:system-ui,-apple-system,sans-serif;background:#090b10;color:#f8fafc;padding:10px;min-height:100vh}
 body.overlay-mode{background:transparent!important;padding:4px}
 body.overlay-mode .admin-only{display:none!important}
-body.overlay-mode .card{background:rgba(10,14,24,.78);backdrop-filter:blur(6px);padding:10px;border-radius:14px}
+body.overlay-mode .card{background:rgba(10,14,24,.2);backdrop-filter:blur(6px);padding:10px;border-radius:14px}
 body.overlay-mode .exit-btn{display:block}
 .exit-btn{display:none;position:fixed;bottom:8px;right:8px;background:rgba(15,23,42,.8);color:#cbd5e1;border:1px solid rgba(255,255,255,.25);padding:4px 9px;border-radius:99px;font-size:10px;opacity:.45;z-index:99}
 .wrap{max-width:420px;margin:0 auto;display:flex;flex-direction:column;gap:8px}
