@@ -10,6 +10,7 @@ const io = new Server(server, { cors: { origin: '*' } });
 let tiktokConn = null;
 let currentRoom = '';
 let timerInterval = null;
+let recentChats = [];
 
 let auction = {
   title: 'LELANG BRUTAL',
@@ -26,6 +27,13 @@ let auction = {
   bids: [],
   allowedUsers: {}
 };
+
+function pushChatMarker(kind, label) {
+  const item = { isMarker: true, kind, text: label };
+  recentChats.push(item);
+  if (recentChats.length > 25) recentChats.shift();
+  io.emit('chat_marker', item);
+}
 
 function broadcastState() {
   io.emit('auction_state', {
@@ -48,10 +56,12 @@ function startTimer() {
           auction.sniperActive = true;
           auction.timeLeft = auction.sniperDuration;
           console.log('[FASE] Masuk Zona Sniper: ' + auction.sniperDuration + 's');
+          pushChatMarker('sniper', 'SNIPER TIME');
         } else {
           auction.running = false;
           clearInterval(timerInterval);
           console.log('[FASE] Lelang Selesai');
+          pushChatMarker('close', 'CLOSE');
         }
       }
       broadcastState();
@@ -85,18 +95,28 @@ function processComment(uniqueId, nickname, commentText) {
   const cleaned = String(commentText || '').trim();
   if (!cleaned) return;
   console.log('[CHAT] @' + uniqueId + ': ' + cleaned);
-  io.emit('last_chat', { user: nickname || uniqueId, text: cleaned });
+
+  const chatObj = { user: nickname || uniqueId, text: cleaned };
+  recentChats.push(chatObj);
+  if (recentChats.length > 25) recentChats.shift();
+  io.emit('last_chat', chatObj);
 
   if (!auction.running) return;
-  const cleanBid = cleaned.replace(/^(ob|nb|bid|gas|masuk)\s*[:=-]?\s*/i, '');
-  const match = cleanBid.match(/^(\d+(?:[.,]\d{3})*|\d+(?:[.,]\d+)?)\s*(k|rb|ribu)?$/i);
-  if (!match) return;
 
-  let rawNum = match[1];
-  if (/^\d{1,3}(\.\d{3})+$/.test(rawNum)) rawNum = rawNum.replace(/\./g, '');
-  else rawNum = rawNum.replace(',', '.');
+  let val = NaN;
+  if (/^ob$/i.test(cleaned)) {
+    if (auction.ob > 0) val = auction.ob;
+    else return;
+  } else {
+    const cleanBid = cleaned.replace(/^(ob|nb|bid|gas|masuk)\s*[:=-]?\s*/i, '');
+    const match = cleanBid.match(/^(\d+(?:[.,]\d{3})*|\d+(?:[.,]\d+)?)\s*(k|rb|ribu)?$/i);
+    if (!match) return;
+    let rawNum = match[1];
+    if (/^\d{1,3}(\.\d{3})+$/.test(rawNum)) rawNum = rawNum.replace(/\./g, '');
+    else rawNum = rawNum.replace(',', '.');
+    val = parseFloat(rawNum);
+  }
 
-  const val = parseFloat(rawNum);
   if (isNaN(val) || val <= 0) return;
 
   const userKey = String(uniqueId || nickname).toLowerCase().trim();
@@ -128,6 +148,7 @@ function processComment(uniqueId, nickname, commentText) {
 
 io.on('connection', (socket) => {
   broadcastState();
+  socket.emit('chat_history', recentChats);
   if (currentRoom) socket.emit('tiktok_status', { connected: true, username: currentRoom });
 
   socket.on('connect_tiktok', async ({ username, apiKey, sessionId }) => {
@@ -195,6 +216,7 @@ io.on('connection', (socket) => {
       auction.timeLeft = auction.mainDuration;
       auction.sniperActive = false;
     }
+    pushChatMarker('start', 'OB NB MULAI');
     startTimer();
     broadcastState();
   });
@@ -228,29 +250,19 @@ app.get('/', (req, res) => {
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:system-ui,-apple-system,sans-serif;background:#090b10;color:#f8fafc;padding:10px;min-height:100vh}
-body.overlay-mode{background:transparent!important;padding:4px}
-body.overlay-mode .admin-only{display:none!important}
-body.overlay-mode .card{background:rgba(10,14,24,.2);backdrop-filter:blur(6px);padding:10px;border-radius:14px}
-body.overlay-mode .exit-btn{display:block}
-.exit-btn{display:none;position:fixed;bottom:8px;right:8px;background:rgba(15,23,42,.8);color:#cbd5e1;border:1px solid rgba(255,255,255,.25);padding:4px 9px;border-radius:99px;font-size:10px;opacity:.45;z-index:99}
+.exit-btn{display:none;position:fixed;bottom:4px;left:6px;background:rgba(15,23,42,.8);color:#cbd5e1;border:1px solid rgba(255,255,255,.25);padding:4px 9px;border-radius:99px;font-size:10px;opacity:.2;z-index:99}
 .wrap{max-width:420px;margin:0 auto;display:flex;flex-direction:column;gap:8px}
 .top{display:flex;justify-content:space-between;align-items:center;background:#111827;border:1px solid rgba(255,255,255,.1);padding:7px 10px;border-radius:10px}
 .pill{font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;background:rgba(245,158,11,.15);color:#fbbf24;border:1px solid rgba(245,158,11,.35)}
 .pill.ok{background:rgba(16,185,129,.15);color:#34d399;border-color:rgba(16,185,129,.4)}
 .btn-sm{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:#fff;font-size:11px;font-weight:700;padding:5px 9px;border-radius:8px;cursor:pointer}
 .card{background:#111622;border:1.5px solid rgba(251,191,36,.45);border-radius:16px;padding:10px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
-
-/* LAYOUT UTAMA 1-2-3 */
 .main-grid{display:grid;grid-template-columns:1fr 94px;gap:8px;margin-bottom:8px;align-items:stretch}
 .left-col{display:flex;flex-direction:column;gap:6px}
-
-/* AREA 2: JUDUL + OB NB */
 .box-obnb{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:7px 10px;display:flex;justify-content:space-between;align-items:center}
 .title-sm{font-size:12px;font-weight:800;color:#fbbf24;letter-spacing:.3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:130px}
 .obnb-txt{font-size:15px;font-weight:900;color:#fff}
 .obnb-txt span{color:#fde047;margin-left:5px}
-
-/* AREA 3: STATUS BID + BID TERTINGGI */
 .box-status{background:linear-gradient(135deg,rgba(251,191,36,.16),rgba(15,23,42,.88));border:1px solid rgba(251,191,36,.4);border-radius:10px;padding:7px 10px;flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:5px}
 .badge-row{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
 .badge{font-size:9px;font-weight:800;background:#fbbf24;color:#090b10;padding:2px 6px;border-radius:4px}
@@ -261,15 +273,12 @@ body.overlay-mode .exit-btn{display:block}
 .l-lbl{font-size:9px;font-weight:800;color:#fbbf24;text-transform:uppercase}
 .l-name{font-size:14px;font-weight:800;color:#fff;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .l-amt{font-size:26px;font-weight:900;color:#fde047;line-height:1;text-align:right}
-
-/* AREA 1: KOLOM WAKTU */
 .timer{background:#0f172a;border:1.5px solid rgba(255,255,255,.2);border-radius:12px;padding:8px 6px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
 .timer.sniper{background:rgba(220,38,38,.38);border-color:#ef4444;animation:pulse .8s infinite alternate}
 @keyframes pulse{from{box-shadow:0 0 4px #ef4444}to{box-shadow:0 0 14px #ef4444}}
 .t-lbl{font-size:9px;font-weight:800;color:#cbd5e1;letter-spacing:.5px}
 .t-val{font-size:32px;font-weight:900;color:#fff;line-height:1.1;margin:2px 0}
 .t-sub{font-size:9px;font-weight:700;color:#fbbf24}
-
 .recap-box{background:rgba(9,11,16,.65);border:1px solid rgba(251,191,36,.28);border-radius:10px;padding:6px 8px}
 .recap-hd{display:flex;justify-content:space-between;align-items:center;font-size:9px;font-weight:800;color:#fbbf24;text-transform:uppercase;margin-bottom:5px}
 .feed{display:grid;grid-template-columns:1fr 1fr;gap:4px;max-height:165px;overflow-y:auto}
@@ -278,7 +287,6 @@ body.overlay-mode .exit-btn{display:block}
 .row b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#f8fafc;font-weight:700}
 .row span{color:#fde047;font-weight:900;flex-shrink:0}
 .empty-row{grid-column:span 2;text-align:center;color:#94a3b8;font-size:11px;padding:4px}
-
 .panel{background:#111622;border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:11px;display:flex;flex-direction:column;gap:8px}
 .sec-row{display:flex;justify-content:space-between;align-items:center}
 .sec{font-size:11px;font-weight:800;color:#fbbf24;text-transform:uppercase}
@@ -294,6 +302,126 @@ label{display:block;font-size:10px;color:#94a3b8;margin-bottom:2px;font-weight:7
 input,select{width:100%;background:#090b10;border:1px solid rgba(255,255,255,.15);border-radius:8px;padding:7px 9px;color:#fff;font-size:13px}
 .err{display:none;background:rgba(239,68,68,.2);border:1px solid #ef4444;color:#fecaca;font-size:11px;padding:7px;border-radius:8px}
 .chat-mon{font-size:11px;color:#94a3b8;background:#090b10;padding:5px 8px;border-radius:7px;border:1px solid rgba(255,255,255,.08);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ov-chat{display:none}
+.ov-marker{width:100%;display:flex;align-items:center;gap:5px;margin:3px 0;font-size:9px;font-weight:900;letter-spacing:.8px;text-transform:uppercase}
+.ov-marker::before,.ov-marker::after{content:'';flex:1;height:2px;border-radius:2px}
+.ov-marker.start{color:#4ade80}
+.ov-marker.start::before,.ov-marker.start::after{background:#22c55e;box-shadow:0 0 6px #22c55e}
+.ov-marker.sniper{color:#facc15}
+.ov-marker.sniper::before,.ov-marker.sniper::after{background:#eab308;box-shadow:0 0 6px #eab308}
+.ov-marker.close{color:#f87171}
+.ov-marker.close::before,.ov-marker.close::after{background:#ef4444;box-shadow:0 0 6px #ef4444}
+
+/* OVERLAY MODE T-LAYOUT (1 KIRI ATAS, 2 KANAN ATAS, 3 KANAN BAWAH) */
+body.overlay-mode{background:transparent!important;padding:0!important;margin:0!important;overflow:hidden}
+body.overlay-mode .admin-only{display:none!important}
+body.overlay-mode .exit-btn{display:block}
+body.overlay-mode .wrap{
+  position:fixed!important;top:8px!important;left:8px!important;right:8px!important;bottom:10px!important;
+  width:auto!important;max-width:none!important;margin:0!important;
+  display:grid!important;grid-template-columns:1fr 195px!important;grid-template-rows:auto 1fr!important;gap:6px!important;
+  text-shadow:0 2px 4px rgba(0,0,0,.95),0 0 6px rgba(0,0,0,.95),1px 1px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000;
+}
+body.overlay-mode .card{display:contents!important}
+body.overlay-mode .main-grid{
+  grid-column:1 / 2!important;grid-row:1 / 2!important;
+  display:flex!important;flex-direction:column!important;gap:4px!important;margin:0!important;align-items:flex-start!important;
+}
+body.overlay-mode .left-col{display:contents!important}
+body.overlay-mode .box-obnb{
+  order:1!important;background:transparent!important;border:none!important;padding:0!important;
+  flex-direction:column!important;align-items:flex-start!important;gap:1px!important;text-align:left!important;
+}
+body.overlay-mode .title-sm{font-size:11px!important;color:#fbbf24!important;max-width:160px!important;text-align:left!important}
+body.overlay-mode .obnb-txt{font-size:16px!important;font-weight:900!important;color:#fff!important}
+body.overlay-mode .obnb-txt span{color:#fde047!important}
+body.overlay-mode .timer{
+  order:2!important;background:transparent!important;border:none!important;box-shadow:none!important;
+  padding:0!important;align-items:flex-start!important;text-align:left!important;animation:none!important;
+}
+body.overlay-mode .timer.sniper .t-val{color:#ff4d4d!important}
+body.overlay-mode .t-lbl{font-size:9px!important;letter-spacing:1px!important;color:#fde047!important}
+body.overlay-mode .t-val{font-size:40px!important;font-weight:900!important;line-height:.95!important;color:#fff!important}
+body.overlay-mode .t-sub{font-size:9px!important;color:#e2e8f0!important}
+body.overlay-mode .badge-row{
+  order:3!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:1px!important;margin-top:2px!important;
+}
+body.overlay-mode .badge,body.overlay-mode .snp-pill{background:transparent!important;border:none!important;padding:0!important;font-size:9px!important;font-weight:900!important}
+body.overlay-mode .badge{color:#fbbf24!important}
+body.overlay-mode .badge.locked{color:#ff4d4d!important}
+body.overlay-mode .snp-pill{color:#fca5a5!important}
+body.overlay-mode .snp-pill.free{color:#6ee7b7!important}
+body.overlay-mode .recap-box{
+  grid-column:2 / 3!important;grid-row:1 / 2!important;background:transparent!important;border:none!important;
+  border-left:1px solid rgba(255,255,255,.35)!important;border-radius:0!important;padding:0 0 0 8px!important;
+  display:flex!important;flex-direction:column!important;justify-content:flex-start!important;max-height:130px!important;
+}
+body.overlay-mode .recap-hd{font-size:9px!important;margin-bottom:2px!important;color:#fbbf24!important}
+body.overlay-mode .feed{display:flex!important;flex-direction:column!important;gap:2px!important;max-height:75px!important;overflow-y:auto!important;scrollbar-width:none}
+body.overlay-mode .feed::-webkit-scrollbar{display:none}
+body.overlay-mode .row,body.overlay-mode .row.top1{background:transparent!important;border:none!important;padding:0!important;font-size:10px!important;justify-content:space-between!important;gap:4px!important}
+body.overlay-mode .row.top1{font-size:11px!important;color:#fde047!important}
+body.overlay-mode .empty-row{text-align:right!important;color:#e2e8f0!important;font-size:10px!important}
+body.overlay-mode .box-status{
+  order:4!important;background:transparent!important;border:none!important;padding:0!important;
+  position:fixed!important;top:110px!important;right:8px!important;width:185px!important;
+  align-items:flex-end!important;text-align:right!important;
+}
+body.overlay-mode .bid-row{
+  flex-direction:row!important;justify-content:flex-end!important;align-items:baseline!important;gap:6px!important;width:100%!important;
+  border-top:1px solid rgba(255,255,255,.35)!important;padding-top:3px!important;
+}
+body.overlay-mode .l-lbl{display:none!important}
+body.overlay-mode .l-name{font-size:12px!important;color:#fff!important;max-width:110px!important;text-align:right!important}
+body.overlay-mode .l-amt{font-size:20px!important;color:#fde047!important;line-height:1!important}
+body.overlay-mode .ov-chat{
+  grid-column:2 / 3!important;grid-row:2 / 3!important;
+  display:flex!important;flex-direction:column!important;justify-content:flex-end!important;align-items:flex-end!important;
+  overflow-y:auto!important;gap:3px!important;
+  border-left:1px solid rgba(255,255,255,.35)!important;border-top:1px solid rgba(255,255,255,.35)!important;
+  padding:6px 0 4px 8px!important;margin-top:26px!important;scrollbar-width:none;
+}
+body.overlay-mode .ov-chat::-webkit-scrollbar{display:none}
+body.overlay-mode .ov-chat-item{font-size:11px!important;line-height:1.2!important;color:#fff!important;background:transparent!important;padding:0!important;text-align:right!important;max-width:100%!important;word-break:break-word}
+body.overlay-mode .ov-chat-item b{color:#fde047!important;margin-left:4px!important}
+
+/* FIX: SIAP/JEDA & NO BID NO SNIPER DI AREA TIMER (KIRI ATAS) */
+body.overlay-mode .badge-row{
+  position:fixed!important;
+  top:116px!important;
+  left:8px!important;
+  right:auto!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:flex-start!important;
+  gap:2px!important;
+  z-index:20!important;
+}
+/* FIX: LAST BIDDER TETAP DI KANAN ATAS (AREA 2 BAWAH) */
+body.overlay-mode .box-status{
+  position:fixed!important;
+  top:105px!important;
+  right:8px!important;
+  width:185px!important;
+  align-items:flex-end!important;
+  text-align:right!important;
+}
+/* FIX: CHAT RATA KIRI + JARAK USERNAME & TEKS */
+body.overlay-mode .ov-chat{
+  align-items:flex-start!important;
+  text-align:left!important;
+  padding:6px 6px 4px 8px!important;
+}
+body.overlay-mode .ov-chat-item{
+  text-align:left!important;
+  width:100%!important;
+}
+body.overlay-mode .ov-chat-item b{
+  color:#fde047!important;
+  margin-left:0!important;
+  margin-right:6px!important;
+}
+
 </style>
 </head>
 <body>
@@ -307,12 +435,10 @@ input,select{width:100%;background:#090b10;border:1px solid rgba(255,255,255,.15
   <div class="card">
     <div class="main-grid">
       <div class="left-col">
-        <!-- AREA 2: OB NB -->
         <div class="box-obnb">
           <div class="title-sm" id="uTitle">LELANG BRUTAL</div>
           <div class="obnb-txt" id="uObNb">OB0<span>NB5</span></div>
         </div>
-        <!-- AREA 3: STATUS BID -->
         <div class="box-status">
           <div class="badge-row">
             <span class="badge" id="uBadge">SIAP</span>
@@ -324,7 +450,6 @@ input,select{width:100%;background:#090b10;border:1px solid rgba(255,255,255,.15
           </div>
         </div>
       </div>
-      <!-- AREA 1: WAKTU -->
       <div class="timer" id="tBox">
         <div class="t-lbl" id="tLbl">WAKTU</div>
         <div class="t-val" id="uTime">30s</div>
@@ -337,6 +462,8 @@ input,select{width:100%;background:#090b10;border:1px solid rgba(255,255,255,.15
       <div class="feed" id="uRecap"><div class="empty-row">Belum ada bid masuk</div></div>
     </div>
   </div>
+
+  <div id="ovChat" class="ov-chat"></div>
 
   <div class="panel admin-only">
     <div class="sec-row">
@@ -391,6 +518,40 @@ document.getElementById('inSess').value = localStorage.getItem('tt_sess') || '';
 if (new URLSearchParams(location.search).get('overlay') === '1') toggleOverlay(true);
 function toggleOverlay(on){ document.body.classList.toggle('overlay-mode', on); }
 
+function addOvChat(user, text) {
+  const box = document.getElementById('ovChat');
+  if (!box) return;
+  const div = document.createElement('div');
+  div.className = 'ov-chat-item';
+  const b = document.createElement('b');
+  b.textContent = user;
+  const span = document.createElement('span');
+  span.textContent = text;
+  div.appendChild(b);
+  div.appendChild(span);
+  box.appendChild(div);
+  while (box.children.length > 25) box.removeChild(box.firstChild);
+  box.scrollTop = box.scrollHeight;
+}
+
+function addOvMarker(kind, text) {
+  const box = document.getElementById('ovChat');
+  if (!box) return;
+  const div = document.createElement('div');
+  div.className = 'ov-marker ' + kind;
+  div.textContent = text;
+  box.appendChild(div);
+  while (box.children.length > 25) box.removeChild(box.firstChild);
+  box.scrollTop = box.scrollHeight;
+}
+
+socket.on('chat_marker', m => addOvMarker(m.kind, m.text));
+socket.on('chat_history', list => {
+  const box = document.getElementById('ovChat');
+  if (box) box.innerHTML = '';
+  (list || []).forEach(c => c.isMarker ? addOvMarker(c.kind, c.text) : addOvChat(c.user, c.text));
+});
+
 function safeReset(){
   const btn = document.getElementById('btnRe');
   if (!btn.classList.contains('arm')) {
@@ -442,7 +603,10 @@ socket.on('config_saved', () => {
   btn.classList.add('saved'); btn.textContent = 'Aturan Tersimpan!';
   setTimeout(() => { btn.classList.remove('saved'); btn.textContent = 'Simpan Aturan'; }, 1500);
 });
-socket.on('last_chat', c => { document.getElementById('lastChat').textContent = 'Chat: ' + c.user + ' -> ' + c.text; });
+socket.on('last_chat', c => {
+  document.getElementById('lastChat').textContent = 'Chat: ' + c.user + ' -> ' + c.text;
+  addOvChat(c.user, c.text);
+});
 socket.on('tiktok_status', d => {
   const p = document.getElementById('stPill');
   if (d.connected){ p.className = 'pill ok'; p.textContent = 'Terhubung @' + d.username; document.getElementById('errBox').style.display = 'none'; }
