@@ -1194,6 +1194,24 @@ function toggleChatHeight(btn) {
   btn.style.background = isTall ? '#0369a1' : '#334155';
 }
 
+
+function syncOverlayWinners(list) {
+  const box = document.querySelector('.ov-winners');
+  if (!box) return;
+  const arr = Array.isArray(list) ? list : [];
+  if (arr.length === 0) {
+    box.innerHTML = '<div class="ov-win-title">RIWAYAT PEMENANG</div><div style="font-size:10px;opacity:.75;margin-top:4px;text-align:center">Belum ada pemenang</div>';
+    return;
+  }
+  const html = arr.slice(0, 6).map((w, i) => {
+    const nama = w.winner || w.name || '-';
+    const nominal = w.amount || w.bid || 0;
+    return '<div style="font-size:10px;line-height:1.25;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px #000">' +
+      (i + 1) + '. ' + nama + ' <b style="color:#fde047">' + nominal + '</b></div>';
+  }).join('');
+  box.innerHTML = '<div class="ov-win-title">RIWAYAT PEMENANG</div>' + html;
+}
+
 function copyRecap(){
   if (!latestState || !latestState.recapList || !latestState.recapList.length) return;
   const lines = ['REKAP ' + latestState.title, 'Pemenang: ' + latestState.highestBidder + ' (' + latestState.highestBid + ')', '---'];
