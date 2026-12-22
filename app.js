@@ -236,7 +236,7 @@ io.on('connection', (socket) => {
   
   
   socket.on('quick_obnb_start', (data) => {
-    // Simpan pemenang sebelumnya jika ada
+    // 1. Simpan pemenang sebelumnya jika ada
     if (auction.highestBid > 0 && auction.highestBidder !== '-') {
       const timeStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
       winnerHistory.unshift({
@@ -246,20 +246,21 @@ io.on('connection', (socket) => {
         time: timeStr
       });
     }
-    // Update OB & NB baru
+    // 2. Hentikan timer lama jika masih jalan
+    if (timerInterval) clearInterval(timerInterval);
+    // 3. Update OB & NB baru
     auction.ob = Number(data.ob) || 0;
     auction.nb = Number(data.nb) || 0;
-    // Reset data bid sebelumnya
+    // 4. Reset data bid & durasi pakai auction.mainDuration
     auction.bids = [];
     auction.highestBid = 0;
     auction.highestBidder = '-';
     auction.sniperActive = false;
-    auction.timeLeft = auction.duration || 30;
-    // Langsung mulai lelang baru
-    auction.running = true;
+    auction.timeLeft = auction.mainDuration || 30;
     auction.isClosed = false;
+    // 5. Mulai timer persis seperti start_auction
     pushChatMarker('start', 'OB' + auction.ob + ' NB' + auction.nb + ' MULAI');
-    console.log('[QUICK START] OB:', auction.ob, 'NB:', auction.nb);
+    startTimer();
     broadcastState();
   });
 
@@ -861,6 +862,24 @@ body.overlay-mode .badge-row{
   top:186px!important;
 }
 
+
+body.overlay-mode .ov-win-title{
+  font-size:11px!important;
+  font-weight:800!important;
+  letter-spacing:.5px!important;
+  color:#86efac!important;
+  text-align:center!important;
+  margin-bottom:4px!important;
+  text-shadow:0 1px 2px rgba(0,0,0,.9)!important;
+}
+
+
+body.overlay-mode .chat-size-ctrl{display:none!important;}
+.ov-chat.chat-tall{
+  height:480px!important;
+  max-height:70vh!important;
+}
+
 </style>
 </head>
 <body>
@@ -902,8 +921,12 @@ body.overlay-mode .badge-row{
     </div>
   </div>
 
-  <div id="ovWinners" class="ov-winners"></div>
-  <div id="ovChat" class="ov-chat"></div>
+  <div id="ovWinners" class="ov-winners"><div class="ov-win-title">RIWAYAT PEMENANG</div><div style="font-size:10px;opacity:.75;margin-top:4px">Belum ada pemenang</div></div>
+  
+<div class="chat-size-ctrl" style="display:flex;justify-content:flex-end;gap:6px;margin-bottom:4px">
+  <button id="btnChatSize" class="btn" style="background:#334155;font-size:10px;padding:4px 10px" onclick="toggleChatHeight(this)">Chat: Normal</button>
+</div>
+<div id="ovChat" class="ov-chat"></div>
 
   <div class="panel admin-only">
     <div class="sec-row">
@@ -915,7 +938,7 @@ body.overlay-mode .badge-row{
       <button id="btnPa" class="btn b-pa" onclick="socket.emit('pause_auction')">Jeda</button>
       <button id="btnRe" class="btn b-re" onclick="safeReset()">Reset</button>
     </div>
-    <button class="btn" style="background:#334155;width:100%" onclick="socket.emit('undo_bid')">Undo Bid Tertinggi</button>
+    <button id="btnUndoBid" class="btn" style="background:#334155;width:100%" onclick="confirmUndoBid(this)">Undo Bid Tertinggi</button>
 
   <div id="quickBtnRow" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px">
     <button id="qBtn0" class="btn" style="background:#0f766e;font-size:11px;padding:8px 2px" onclick="runQuickPreset(0)">OB0 NB0</button>
@@ -1120,6 +1143,55 @@ function quickStartOBNB(ob, nb) {
   if (obEl) obEl.value = ob;
   if (nbEl) nbEl.value = nb;
   socket.emit('quick_obnb_start', { ob: Number(ob), nb: Number(nb) });
+}
+
+
+let undoConfirmTimer = null;
+function confirmUndoBid(btn) {
+  if (btn.dataset.confirming === '1') {
+    // Klik ke-2: Eksekusi Undo Bid
+    clearTimeout(undoConfirmTimer);
+    btn.dataset.confirming = '0';
+    btn.style.background = '#334155';
+    btn.textContent = 'Undo Bid Tertinggi';
+    socket.emit('undo_bid');
+  } else {
+    // Klik ke-1: Minta konfirmasi selama 3 detik
+    btn.dataset.confirming = '1';
+    btn.style.background = '#dc2626';
+    btn.textContent = 'Yakin Undo? (Klik lagi)';
+    clearTimeout(undoConfirmTimer);
+    undoConfirmTimer = setTimeout(() => {
+      btn.dataset.confirming = '0';
+      btn.style.background = '#334155';
+      btn.textContent = 'Undo Bid Tertinggi';
+    }, 3000);
+  }
+}
+
+
+function toggleChatHeight(btn) {
+  const targets = document.querySelectorAll('.ov-chat, #chatBox, #chatLog, .chat-log, .chat-box');
+  if (!targets.length) {
+    console.log('Kotak chat tidak ditemukan');
+    return;
+  }
+  const isTall = btn.dataset.tall !== '1';
+  btn.dataset.tall = isTall ? '1' : '0';
+
+  targets.forEach(box => {
+    if (isTall) {
+      box.style.setProperty('height', '480px', 'important');
+      box.style.setProperty('max-height', '75vh', 'important');
+    } else {
+      box.style.removeProperty('height');
+      box.style.removeProperty('max-height');
+    }
+    box.scrollTop = box.scrollHeight;
+  });
+
+  btn.textContent = isTall ? 'Chat: Panjang (Verifikasi)' : 'Chat: Normal';
+  btn.style.background = isTall ? '#0369a1' : '#334155';
 }
 
 function copyRecap(){
