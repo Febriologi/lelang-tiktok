@@ -305,13 +305,38 @@ io.on('connection', (socket) => {
   });
 });
 
+app.get('/api/winners', (req, res) => res.json(typeof winnerHistory !== 'undefined' ? winnerHistory : []));
 app.get('/', (req, res) => {
   res.send(`<!DOCTYPE html>
 <html lang="id">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lelang Brutal Live</title>
-<script src="/socket.io/socket.io.js"></script>
+<script src="/socket.io/socket.io.js">
+async function fetchOverlayWinners() {
+  if (!document.body.classList.contains('overlay-mode')) return;
+  const box = document.querySelector('.ov-winners');
+  if (!box) return;
+  try {
+    const res = await fetch('/api/winners?t=' + Date.now());
+    const arr = await res.json();
+    if (!Array.isArray(arr) || arr.length === 0) {
+      box.innerHTML = '<div class="ov-win-title">RIWAYAT PEMENANG</div><div style="font-size:10px;opacity:.75;margin-top:4px;text-align:center">Belum ada pemenang</div>';
+      return;
+    }
+    const html = arr.slice(0, 6).map((w, i) => {
+      const nama = w.winner || w.name || '-';
+      const nominal = w.amount || w.bid || 0;
+      return '<div style="font-size:10px;line-height:1.25;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px #000">' +
+        (i + 1) + '. ' + nama + ' <b style="color:#fde047">' + nominal + '</b></div>';
+    }).join('');
+    box.innerHTML = '<div class="ov-win-title">RIWAYAT PEMENANG</div>' + html;
+  } catch (e) {}
+}
+setInterval(fetchOverlayWinners, 1500);
+setTimeout(fetchOverlayWinners, 300);
+
+</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:system-ui,-apple-system,sans-serif;background:#090b10;color:#f8fafc;padding:10px;min-height:100vh}
@@ -880,7 +905,347 @@ body.overlay-mode .chat-size-ctrl{display:none!important;}
   max-height:70vh!important;
 }
 
+
+/* === FONT HALUS & MODERN OVERLAY === */
+body.overlay-mode,
+body.overlay-mode *{
+  font-family:'Poppins','Segoe UI',system-ui,-apple-system,sans-serif!important;
+  -webkit-font-smoothing:antialiased!important;
+  -moz-osx-font-smoothing:grayscale!important;
+  paint-order:stroke fill!important;
+  -webkit-text-stroke-linejoin:round!important;
+}
+body.overlay-mode .ov-winners,
+body.overlay-mode .ov-winners *,
+body.overlay-mode .main-grid *,
+body.overlay-mode .recap-box *,
+body.overlay-mode .badge-row *,
+body.overlay-mode .ov-chat *{
+  -webkit-text-stroke:0px transparent!important;
+  text-shadow:
+    0 1px 2px rgba(0,0,0,0.95),
+    0 0 3px rgba(0,0,0,0.85),
+    0 2px 6px rgba(0,0,0,0.6)!important;
+  letter-spacing:0.2px!important;
+}
+/* Khusus angka timer besar agar tetap tegas tapi tetap halus */
+body.overlay-mode .main-grid .timer,
+body.overlay-mode .main-grid [class*="timer"]{
+  -webkit-text-stroke:2px rgba(0,0,0,0.85)!important;
+  paint-order:stroke fill!important;
+  text-shadow:0 3px 10px rgba(0,0,0,0.65)!important;
+}
+
+
+/* === PERPANJANG REKAP BID & TENGAHKAN LAST BID ANTI-TUMPUK === */
+body.overlay-mode .recap-box{
+  display:flex!important;
+  flex-direction:column!important;
+  justify-content:space-between!important;
+  height:auto!important;
+  min-height:170px!important;
+  max-height:240px!important;
+  padding-bottom:8px!important;
+}
+body.overlay-mode .recap-box .last-bid,
+body.overlay-mode .recap-box .top-bid,
+body.overlay-mode .recap-box .bid-box,
+body.overlay-mode .recap-box .box-bid,
+body.overlay-mode .last-bid,
+body.overlay-mode .top-bid,
+body.overlay-mode .bid-box{
+  position:static!important;
+  margin-top:6px!important;
+  width:100%!important;
+  display:flex!important;
+  justify-content:center!important;
+  align-items:center!important;
+  text-align:center!important;
+  gap:6px!important;
+}
+
+
+/* === HENTIKAN KOTAK KIRI & TENGAH IKUT MEMANJANG === */
+body.overlay-mode .ov-winners,
+body.overlay-mode .main-grid,
+body.overlay-mode .recap-box{
+  align-self:flex-start!important;
+  height:auto!important;
+}
+body.overlay-mode .ov-winners,
+body.overlay-mode .main-grid{
+  min-height:0!important;
+  max-height:138px!important;
+}
+body.overlay-mode .recap-box{
+  min-height:120px!important;
+  max-height:220px!important;
+  justify-content:flex-start!important;
+  gap:4px!important;
+}
+/* Pastikan badge SOLD / NO BID NO SNIPER tetap di bawah kotak tengah */
+body.overlay-mode .badge-row{
+  position:fixed!important;
+  top:186px!important;
+  left:50%!important;
+  transform:translateX(-50%)!important;
+}
+
+
+/* === LAYOUT FINAL: 3 KOTAK ATAS SEUKURAN (155px) & LAST BID DI BAWAH TIMER === */
+body.overlay-mode .ov-winners,
+body.overlay-mode .main-grid,
+body.overlay-mode .recap-box{
+  height:155px!important;
+  min-height:155px!important;
+  max-height:155px!important;
+  overflow:hidden!important;
+  box-sizing:border-box!important;
+  padding:6px 6px!important;
+  align-self:flex-start!important;
+}
+body.overlay-mode .recap-box{
+  display:flex!important;
+  flex-direction:column!important;
+  justify-content:flex-start!important;
+  gap:2px!important;
+}
+/* Sembunyikan elemen Last Bid yang lama di dalam Rekap Bid agar tidak bertumpuk */
+body.overlay-mode .recap-box .last-bid,
+body.overlay-mode .recap-box .top-bid,
+body.overlay-mode .recap-box .bid-box,
+body.overlay-mode .recap-box .box-bid{
+  display:none!important;
+}
+/* Rapikan baris di kotak Riwayat & Rekap agar pas 5 baris */
+body.overlay-mode .ov-win-item,
+body.overlay-mode .recap-item{
+  font-size:10.5px!important;
+  line-height:1.35!important;
+  white-space:nowrap!important;
+  overflow:hidden!important;
+  text-overflow:ellipsis!important;
+}
+/* Last Bid baru di bawah timer di dalam kotak tengah */
+body.overlay-mode #ovCenterLastBid{
+  font-size:11px!important;
+  font-weight:800!important;
+  text-align:center!important;
+  color:#ffffff!important;
+  margin-top:2px!important;
+  white-space:nowrap!important;
+  overflow:hidden!important;
+  text-overflow:ellipsis!important;
+  width:100%!important;
+  text-shadow:0 1px 2px rgba(0,0,0,0.95)!important;
+}
+body.overlay-mode #ovCenterLastBid b{
+  color:#fde047!important;
+  margin-left:3px!important;
+}
+/* Badge SOLD! / FREE SNIPER tepat di bawah 3 kotak 155px */
+body.overlay-mode .badge-row{
+  position:fixed!important;
+  top:198px!important;
+  left:50%!important;
+  transform:translateX(-50%)!important;
+}
+
+
+/* === KOMPAK 112px: LEGA UNTUK IKAN, FONT TIPIS JELAS, LAST BID DI TENGAH === */
+body.overlay-mode .ov-winners,
+body.overlay-mode .main-grid,
+body.overlay-mode .recap-box{
+  height:112px!important;
+  min-height:112px!important;
+  max-height:112px!important;
+  padding:5px 5px!important;
+  overflow:hidden!important;
+  box-sizing:border-box!important;
+  align-self:flex-start!important;
+}
+body.overlay-mode .ov-win-title,
+body.overlay-mode .recap-box .title,
+body.overlay-mode .recap-box > div:first-child{
+  font-size:9px!important;
+  font-weight:700!important;
+  margin-bottom:2px!important;
+  letter-spacing:0.3px!important;
+}
+/* Perkecil & tipiskan tulisan isi Riwayat dan Rekap agar jelas & muat 5 baris */
+body.overlay-mode .ov-winners .ov-win-item,
+body.overlay-mode .recap-box .recap-item{
+  font-size:9px!important;
+  font-weight:600!important;
+  line-height:1.25!important;
+  margin-top:1px!important;
+  text-shadow:0 1px 2px rgba(0,0,0,0.9)!important;
+}
+/* Sembunyikan elemen Last Bid lama (- 0) yang masih terselip di dalam kotak kanan */
+/* removed wrong selector */
+body.overlay-mode .recap-box .last-bid,
+body.overlay-mode .recap-box .top-bid,
+body.overlay-mode .recap-box .bid-box,
+body.overlay-mode .recap-box .box-bid{
+  display:none!important;
+}
+/* Perkecil sedikit judul/obnb/timer di kotak tengah agar Last Bid muat di bawah timer */
+body.overlay-mode .main-grid .title{ font-size:9.5px!important; line-height:1.1!important; }
+body.overlay-mode .main-grid [class*="obnb"]{ font-size:9px!important; line-height:1.1!important; }
+body.overlay-mode .main-grid .timer,
+body.overlay-mode .main-grid [class*="timer"]{ font-size:32px!important; line-height:1!important; }
+/* Last Bid baru di bawah timer (dalam kotak tengah) */
+body.overlay-mode #ovCenterLastBid{
+  font-size:9.5px!important;
+  font-weight:700!important;
+  margin-top:2px!important;
+  line-height:1.1!important;
+  color:#ffffff!important;
+  text-align:center!important;
+  white-space:nowrap!important;
+  overflow:hidden!important;
+  text-overflow:ellipsis!important;
+}
+/* Badge SIAP/JEDA & FREE SNIPER tepat di bawah 3 kotak 112px */
+body.overlay-mode .badge-row{
+  position:fixed!important;
+  top:156px!important;
+  left:50%!important;
+  transform:translateX(-50%)!important;
+}
+
+
+body.overlay-mode .recap-box > div:last-child{
+  display:block!important;
+}
+
+
+/* === SEMBUNYIKAN BID-ROW ASLI DI KOTAK KANAN === */
+body.overlay-mode .bid-row{
+  display:none!important;
+}
+body.overlay-mode #ovCenterLastBid{
+  display:block!important;
+  font-size:10px!important;
+  font-weight:700!important;
+  color:#ffffff!important;
+  text-align:center!important;
+  margin-top:2px!important;
+  line-height:1.15!important;
+  white-space:nowrap!important;
+  overflow:hidden!important;
+  text-overflow:ellipsis!important;
+  width:100%!important;
+  text-shadow:0 1px 2px rgba(0,0,0,0.95)!important;
+}
+body.overlay-mode #ovCenterLastBid b{
+  color:#fde047!important;
+  margin-left:3px!important;
+}
+
+
+/* === ANTI-GETAR & TURUNKAN STATUS DI BAWAH KOTAK === */
+body.overlay-mode #uTime,
+body.overlay-mode .t-val{
+  font-variant-numeric:tabular-nums!important;
+  display:inline-block!important;
+  min-width:2ch!important;
+  text-align:center!important;
+}
+body.overlay-mode #ovCenterLastBid{
+  height:14px!important;
+  line-height:14px!important;
+  overflow:hidden!important;
+}
+body.overlay-mode .badge-row,
+body.overlay-mode .box-status,
+body.overlay-mode .ov-mode-badge{
+  margin-top:8px!important;
+}
+
+
+/* === JUDUL TENGAH, ISI RATA KIRI === */
+/* Kotak Kiri: Judul RIWAYAT PEMENANG tengah, daftar pemenang kiri */
+body.overlay-mode .ov-win-title{
+  text-align:center!important;
+  justify-content:center!important;
+  width:100%!important;
+  display:block!important;
+}
+body.overlay-mode #ovWinners > div:not(.ov-win-title),
+body.overlay-mode #ovWinners > div:not(.ov-win-title) *{
+  text-align:left!important;
+  justify-content:flex-start!important;
+}
+
+/* Kotak Kanan: Judul REKAP BID tengah, daftar bid kiri */
+body.overlay-mode .recap-hd{
+  text-align:center!important;
+  justify-content:center!important;
+  width:100%!important;
+}
+body.overlay-mode #uRecap,
+body.overlay-mode #uRecap > div{
+  text-align:left!important;
+}
+
+
+/* === LURUSKAN SEMUA ISI KOTAK TENGAH TEPAT DI TENGAH === */
+body.overlay-mode #tBox,
+body.overlay-mode .timer{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  text-align:center!important;
+  padding-left:0!important;
+  padding-right:0!important;
+}
+body.overlay-mode #tLbl,
+body.overlay-mode .t-lbl{
+  width:100%!important;
+  text-align:center!important;
+  margin-left:0!important;
+  margin-right:0!important;
+}
+body.overlay-mode #uTime,
+body.overlay-mode .t-val{
+  display:block!important;
+  width:100%!important;
+  min-width:0!important;
+  text-align:center!important;
+  margin:0 auto!important;
+  padding:0!important;
+}
+body.overlay-mode #ovCenterLastBid{
+  left:0!important;
+  right:0!important;
+  width:100%!important;
+  text-align:center!important;
+  padding:0 4px!important;
+  box-sizing:border-box!important;
+}
+
+
+/* === RIWAYAT PEMENANG DI MODE ADMIN: RATA KIRI === */
+body:not(.overlay-mode) #ovWinners{
+  text-align:left!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:flex-start!important;
+  margin-top:8px!important;
+  margin-bottom:8px!important;
+}
+body:not(.overlay-mode) #ovWinners .ov-win-title,
+body:not(.overlay-mode) #ovWinners > div,
+body:not(.overlay-mode) #ovWinners > div *{
+  text-align:left!important;
+  justify-content:flex-start!important;
+}
+
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;700;800;900&display=swap" rel="stylesheet">
 </head>
 <body>
 <button class="exit-btn" onclick="toggleOverlay(false)">Keluar Overlay</button>
@@ -1334,6 +1699,105 @@ socket.on('auction_state', s => {
   }
 });
 </script>
+
+<script>
+(function() {
+  function isOverlayPage() {
+    return location.search.includes('overlay=1') || (document.body && document.body.classList.contains('overlay-mode'));
+  }
+  async function renderOvWinnersDirect() {
+    if (!isOverlayPage()) return;
+    var box = document.querySelector('.ov-winners');
+    if (!box) return;
+    try {
+      var res = await fetch('/api/winners?t=' + Date.now());
+      var arr = await res.json();
+      if (!Array.isArray(arr) || arr.length === 0) {
+        box.innerHTML = '<div class="ov-win-title">RIWAYAT PEMENANG</div><div style="font-size:10px;opacity:.75;margin-top:4px;text-align:center">Belum ada pemenang</div>';
+        return;
+      }
+      var rows = arr.slice(0, 5).map(function(w) {
+        var nama = w.winner || w.name || '-';
+        var nominal = w.amount || w.bid || 0;
+        return '<div class="ov-win-item" style="text-align:center;margin-top:2px">' +
+          nama + ' <b style="color:#fde047">' + nominal + '</b></div>';
+      }).join('');
+      box.innerHTML = '<div class="ov-win-title">RIWAYAT PEMENANG</div>' + rows;
+    } catch (e) {
+      console.log('ERR_OV_WIN:', e);
+    }
+  }
+  setInterval(renderOvWinnersDirect, 1000);
+  setTimeout(renderOvWinnersDirect, 200);
+})();
+</script>
+
+
+<script>
+(function() {
+  function isOv() {
+    return location.search.includes('overlay=1') || (document.body && document.body.classList.contains('overlay-mode'));
+  }
+  function syncCenterLastBid() {
+    if (!isOv()) return;
+    var mid = document.querySelector('.main-grid');
+    if (!mid) return;
+    var el = document.getElementById('ovCenterLastBid');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'ovCenterLastBid';
+      mid.appendChild(el);
+    }
+    // Ambil teks dari elemen Last Bid lama (.last-bid / .top-bid / .bid-box) atau baris #1 di .recap-box
+    var src = document.querySelector('.last-bid, .top-bid, .bid-box, .box-bid');
+    if (src && src.textContent.trim()) {
+      var txt = src.textContent.trim().replace(/^\s*-\s*/, '');
+      if (txt === '0' || txt === '-') {
+        el.innerHTML = 'Belum ada bid';
+      } else {
+        var m = txt.match(/^(.*?)\s+(\d+)$/);
+        el.innerHTML = m ? (m[1] + ' <b>' + m[2] + '</b>') : txt;
+      }
+    } else {
+      var firstRow = document.querySelector('.recap-box .recap-item');
+      el.innerHTML = firstRow ? firstRow.textContent.replace(/^#\d+\s*/, '') : '';
+    }
+  }
+  /* disabled duplicate syncCenterLastBid */
+  /* disabled duplicate syncCenterLastBid */
+})();
+</script>
+
+
+<script>
+(function() {
+  function isOv() {
+    return location.search.includes('overlay=1') || (document.body && document.body.classList.contains('overlay-mode'));
+  }
+  function syncExactLastBid() {
+    if (!isOv()) return;
+    var tBox = document.getElementById('tBox') || document.querySelector('.main-grid');
+    if (!tBox) return;
+    var el = document.getElementById('ovCenterLastBid');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'ovCenterLastBid';
+      tBox.appendChild(el);
+    }
+    var uWin = document.getElementById('uWin');
+    var uAmt = document.getElementById('uAmt');
+    var nama = uWin ? uWin.textContent.trim() : '-';
+    var amt = uAmt ? uAmt.textContent.trim() : '0';
+    var nextHtml = (!nama || nama === '-' || amt === '0')
+      ? '<span style="opacity:.7;font-weight:500">- 0</span>'
+      : (nama + ' <b>' + amt + '</b>');
+    if (el.innerHTML !== nextHtml) el.innerHTML = nextHtml;
+  }
+  setInterval(syncExactLastBid, 300);
+  setTimeout(syncExactLastBid, 100);
+})();
+</script>
+
 </body>
 </html>`);
 });
