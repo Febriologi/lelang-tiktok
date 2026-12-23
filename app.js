@@ -152,7 +152,13 @@ function processComment(uniqueId, nickname, commentText) {
   broadcastState();
 }
 
+let chatTall = false;
 io.on('connection', (socket) => {
+  socket.emit('chatSize', chatTall);
+  socket.on('setChatSize', (val) => {
+    chatTall = !!val;
+    io.emit('chatSize', chatTall);
+  });
   broadcastState();
   socket.emit('chat_history', recentChats);
   if (currentRoom) socket.emit('tiktok_status', { connected: true, username: currentRoom });
@@ -1795,6 +1801,42 @@ socket.on('auction_state', s => {
   }
   setInterval(syncExactLastBid, 300);
   setTimeout(syncExactLastBid, 100);
+})();
+</script>
+
+
+<script>
+(function() {
+  function applyChatTall(isTall) {
+    var chatEl = document.querySelector('.ov-chat') || document.getElementById('ovChat');
+    var btn = document.getElementById('btnChatSize');
+    if (isTall) {
+      document.body.classList.add('chat-tall');
+      if (chatEl) chatEl.style.setProperty('height', '480px', 'important');
+      if (btn) btn.textContent = 'Chat: Panjang';
+    } else {
+      document.body.classList.remove('chat-tall');
+      if (chatEl) chatEl.style.removeProperty('height');
+      if (btn) btn.textContent = 'Chat: Normal';
+    }
+  }
+
+  if (typeof socket !== 'undefined' && socket && socket.on) {
+    socket.on('chatSize', function(isTall) {
+      applyChatTall(isTall);
+    });
+  }
+
+  document.addEventListener('click', function(e) {
+    var btn = e.target && e.target.closest('#btnChatSize');
+    if (!btn) return;
+    setTimeout(function() {
+      var isTall = btn.textContent.toLowerCase().includes('panjang') || document.body.classList.contains('chat-tall');
+      if (typeof socket !== 'undefined' && socket && socket.emit) {
+        socket.emit('setChatSize', isTall);
+      }
+    }, 50);
+  });
 })();
 </script>
 
