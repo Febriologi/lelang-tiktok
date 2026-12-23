@@ -1863,9 +1863,9 @@ body.chat-tall #ovChat{
 <script>
 (function() {
   var _lastChatTall = null;
+  var _ignorePollUntil = 0;
+
   function applyChatTallUI(isTall) {
-    if (_lastChatTall === isTall) return;
-    _lastChatTall = isTall;
     var chatEl = document.querySelector('.ov-chat') || document.getElementById('ovChat');
     var btn = document.getElementById('btnChatSize');
     if (isTall) {
@@ -1874,38 +1874,46 @@ body.chat-tall #ovChat{
         chatEl.style.setProperty('height', '480px', 'important');
         chatEl.style.setProperty('max-height', '480px', 'important');
       }
-      if (btn) btn.textContent = 'Chat: Panjang';
+      if (btn) btn.textContent = 'Chat: Panjang (Klik untuk Kecilkan)';
     } else {
       document.body.classList.remove('chat-tall');
       if (chatEl) {
         chatEl.style.removeProperty('height');
         chatEl.style.removeProperty('max-height');
       }
-      if (btn) btn.textContent = 'Chat: Normal';
+      if (btn) btn.textContent = 'Chat: Normal (Klik untuk Perpanjang)';
     }
+    _lastChatTall = isTall;
   }
 
-  // Polling ringan ke /api/chat-size agar HP1 selalu sinkron walau tanpa socket global
   setInterval(function() {
+    if (Date.now() < _ignorePollUntil) return;
     fetch('/api/chat-size?_=' + Date.now())
       .then(function(r) { return r.json(); })
-      .then(function(d) { applyChatTallUI(!!d.tall); })
+      .then(function(d) {
+        if (Date.now() < _ignorePollUntil) return;
+        var serverTall = !!d.tall;
+        if (_lastChatTall !== serverTall) applyChatTallUI(serverTall);
+      })
       .catch(function() {});
   }, 800);
 
-  // Saat tombol diklik di HP2, langsung POST ke server
   document.addEventListener('click', function(e) {
     var btn = e.target && e.target.closest('#btnChatSize');
     if (!btn) return;
-    setTimeout(function() {
-      var isTall = btn.textContent.toLowerCase().includes('panjang') || document.body.classList.contains('chat-tall');
-      fetch('/api/chat-size', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ tall: isTall })
-      }).catch(function() {});
-    }, 60);
-  });
+    e.preventDefault();
+    e.stopImmediatePropagation();
+
+    var nextTall = !_lastChatTall;
+    _ignorePollUntil = Date.now() + 1500;
+    applyChatTallUI(nextTall);
+
+    fetch('/api/chat-size', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ tall: nextTall })
+    }).catch(function() {});
+  }, true);
 })();
 </script>
 
