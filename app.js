@@ -4,6 +4,7 @@ const { Server } = require('socket.io');
 const { TikTokLiveConnection, SignConfig } = require('tiktok-live-connector');
 
 const app = express();
+app.use(express.json());
 const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: '*' } });
 
@@ -309,6 +310,14 @@ io.on('connection', (socket) => {
     auction.allowedUsers = {};
     broadcastState();
   });
+});
+
+
+app.get('/api/chat-size', (req, res) => res.json({ tall: !!chatTall }));
+app.post('/api/chat-size', (req, res) => {
+  chatTall = !!(req.body && req.body.tall);
+  if (typeof io !== 'undefined') io.emit('chatSize', chatTall);
+  res.json({ ok: true, tall: chatTall });
 });
 
 app.get('/api/winners', (req, res) => res.json(typeof winnerHistory !== 'undefined' ? winnerHistory : []));
@@ -1836,6 +1845,66 @@ socket.on('auction_state', s => {
         socket.emit('setChatSize', isTall);
       }
     }, 50);
+  });
+})();
+</script>
+
+
+<style>
+body.overlay-mode.chat-tall .ov-chat,
+body.overlay-mode.chat-tall #ovChat,
+body.chat-tall .ov-chat,
+body.chat-tall #ovChat{
+  height:480px!important;
+  max-height:480px!important;
+  min-height:480px!important;
+}
+</style>
+<script>
+(function() {
+  var _lastChatTall = null;
+  function applyChatTallUI(isTall) {
+    if (_lastChatTall === isTall) return;
+    _lastChatTall = isTall;
+    var chatEl = document.querySelector('.ov-chat') || document.getElementById('ovChat');
+    var btn = document.getElementById('btnChatSize');
+    if (isTall) {
+      document.body.classList.add('chat-tall');
+      if (chatEl) {
+        chatEl.style.setProperty('height', '480px', 'important');
+        chatEl.style.setProperty('max-height', '480px', 'important');
+      }
+      if (btn) btn.textContent = 'Chat: Panjang';
+    } else {
+      document.body.classList.remove('chat-tall');
+      if (chatEl) {
+        chatEl.style.removeProperty('height');
+        chatEl.style.removeProperty('max-height');
+      }
+      if (btn) btn.textContent = 'Chat: Normal';
+    }
+  }
+
+  // Polling ringan ke /api/chat-size agar HP1 selalu sinkron walau tanpa socket global
+  setInterval(function() {
+    fetch('/api/chat-size?_=' + Date.now())
+      .then(function(r) { return r.json(); })
+      .then(function(d) { applyChatTallUI(!!d.tall); })
+      .catch(function() {});
+  }, 800);
+
+  // Saat tombol diklik di HP2, langsung POST ke server
+  document.addEventListener('click', function(e) {
+    var btn = e.target && e.target.closest('#btnChatSize');
+    if (!btn) return;
+    setTimeout(function() {
+      var isTall = btn.textContent.toLowerCase().includes('panjang') || document.body.classList.contains('chat-tall');
+      fetch('/api/chat-size', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ tall: isTall })
+      }).catch(function() {});
+    }, 60);
   });
 })();
 </script>
