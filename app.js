@@ -150,6 +150,7 @@ function processComment(uniqueId, nickname, commentText) {
     auction.timeLeft = auction.sniperDuration;
   }
   console.log('[BID SAH] @' + uniqueId + ' -> ' + val);
+      if (typeof io !== 'undefined') io.emit('bid_sah_chat', { uniqueId: uniqueId, val: val });
   broadcastState();
 }
 
@@ -1258,6 +1259,20 @@ body:not(.overlay-mode) #ovWinners > div *{
   justify-content:flex-start!important;
 }
 
+
+/* === WARNA CHAT UNTUK BID SAH / MASUK REKAP === */
+body.overlay-mode .ov-chat-item.bid-sah{
+  color:#4ade80!important;
+  font-weight:700!important;
+  border-left:3px solid #4ade80!important;
+  padding-left:6px!important;
+  background:rgba(74,222,128,0.12)!important;
+  border-radius:3px!important;
+}
+body.overlay-mode .ov-chat-item.bid-sah b{
+  color:#86efac!important;
+}
+
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;700;800;900&display=swap" rel="stylesheet">
@@ -1914,6 +1929,43 @@ body.chat-tall #ovChat{
       body: JSON.stringify({ tall: nextTall })
     }).catch(function() {});
   }, true);
+})();
+</script>
+
+
+<script>
+(function() {
+  function markBidSahChat(data) {
+    var box = document.getElementById('ovChat');
+    if (!box || !data) return;
+    var items = box.querySelectorAll('.ov-chat-item');
+    var valStr = String(data.val || '');
+    var uid = String(data.uniqueId || '').toLowerCase();
+    for (var i = items.length - 1; i >= Math.max(0, items.length - 10); i--) {
+      var el = items[i];
+      var txt = (el.textContent || '').toLowerCase();
+      if (valStr && txt.indexOf(valStr) !== -1 && (el.dataset.uid === uid || txt.indexOf(uid) !== -1 || i === items.length - 1)) {
+        el.classList.add('bid-sah');
+        break;
+      }
+    }
+  }
+
+  function attachBidSahListener() {
+    if (typeof socket !== 'undefined' && socket && socket.on) {
+      socket.on('bid_sah_chat', function(d) {
+        setTimeout(function() { markBidSahChat(d); }, 80);
+      });
+      return true;
+    }
+    return false;
+  }
+
+  if (!attachBidSahListener()) {
+    var _try = setInterval(function() {
+      if (attachBidSahListener()) clearInterval(_try);
+    }, 500);
+  }
 })();
 </script>
 
