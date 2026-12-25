@@ -13,6 +13,64 @@ let currentRoom = '';
 let timerInterval = null;
 let recentChats = [];
 let winnerHistory = [];
+const fs = require('fs');
+const path = require('path');
+const LOT_CONFIG_FILE = path.join(__dirname, 'lot_config.json');
+
+let lotState = {
+  currentLot: '1',
+  currentSupplier: 'KM',
+  suppliers: ['KM'],
+  autoIncrement: true
+};
+
+try {
+  if (fs.existsSync(LOT_CONFIG_FILE)) {
+    const loaded = JSON.parse(fs.readFileSync(LOT_CONFIG_FILE, 'utf8'));
+    if (loaded && typeof loaded === 'object') {
+      lotState.currentLot = String(loaded.currentLot || '1').trim();
+      lotState.suppliers = Array.isArray(loaded.suppliers) && loaded.suppliers.length ? loaded.suppliers : ['KM'];
+      lotState.currentSupplier = String(loaded.currentSupplier || lotState.suppliers[0] || 'KM').trim().toUpperCase();
+      lotState.autoIncrement = loaded.autoIncrement !== false;
+    }
+  }
+} catch (e) {}
+
+function saveLotState() {
+  try {
+    fs.writeFileSync(LOT_CONFIG_FILE, JSON.stringify(lotState, null, 2));
+  } catch (e) {}
+}
+
+function nextLotNumber(raw) {
+  const s = String(raw === undefined || raw === null ? '1' : raw).trim();
+  if (!s) return '1';
+  let idx = s.length - 1;
+  while (idx >= 0 && s[idx] >= '0' && s[idx] <= '9') idx--;
+  const prefix = s.slice(0, idx + 1);
+  const digits = s.slice(idx + 1);
+  if (!digits) return s + '1';
+  const next = parseInt(digits, 10) + 1;
+  return prefix + String(next);
+}
+
+function pushWinnerWithLot() {
+  if (auction.highestBid > 0 && auction.highestBidder !== '-') {
+    const timeStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+    winnerHistory.unshift({
+      lot: lotState.currentLot || '1',
+      supplier: lotState.currentSupplier || '',
+      title: auction.title,
+      winner: auction.highestBidder,
+      amount: auction.highestBid,
+      time: timeStr
+    });
+    if (lotState.autoIncrement) {
+      lotState.currentLot = nextLotNumber(lotState.currentLot);
+      saveLotState();
+    }
+  }
+}
 
 let auction = {
   title: 'LELANG BRUTAL',
@@ -46,7 +104,8 @@ function broadcastState() {
     recapList: auction.bids.slice(0, 10),
     winnerHistory,
     totalBids: auction.bids.length,
-    totalUsers: Object.keys(auction.allowedUsers).length
+    totalUsers: Object.keys(auction.allowedUsers).length,
+    lotState
   });
 }
 
@@ -235,6 +294,43 @@ io.on('connection', (socket) => {
     broadcastState();
   });
 
+  socket.on('update_lot_state', (data) => {
+    if (!data) return;
+    if (data.currentLot !== undefined) lotState.currentLot = String(data.currentLot).trim() || '1';
+    if (data.currentSupplier !== undefined) {
+      const sup = String(data.currentSupplier).trim().toUpperCase();
+      lotState.currentSupplier = sup;
+      if (sup && !lotState.suppliers.includes(sup)) lotState.suppliers.push(sup);
+    }
+    if (data.autoIncrement !== undefined) lotState.autoIncrement = !!data.autoIncrement;
+    saveLotState();
+    broadcastState();
+  });
+
+  socket.on('add_supplier', (name) => {
+    const sup = String(name || '').trim().toUpperCase();
+    if (!sup) return;
+    if (!lotState.suppliers.includes(sup)) lotState.suppliers.push(sup);
+    lotState.currentSupplier = sup;
+    saveLotState();
+    broadcastState();
+  });
+
+  socket.on('remove_supplier', (name) => {
+    const sup = String(name || '').trim().toUpperCase();
+    if (lotState.suppliers.length <= 1) return;
+    lotState.suppliers = lotState.suppliers.filter(x => x !== sup);
+    if (lotState.currentSupplier === sup) lotState.currentSupplier = lotState.suppliers[0] || 'KM';
+    saveLotState();
+    broadcastState();
+  });
+
+  socket.on('step_lot', () => {
+    lotState.currentLot = nextLotNumber(lotState.currentLot);
+    saveLotState();
+    broadcastState();
+  });
+
   socket.on('pause_auction', () => {
     auction.running = false;
     if (timerInterval) clearInterval(timerInterval);
@@ -245,15 +341,7 @@ io.on('connection', (socket) => {
   
   socket.on('quick_obnb_start', (data) => {
     // 1. Simpan pemenang sebelumnya jika ada
-    if (auction.highestBid > 0 && auction.highestBidder !== '-') {
-      const timeStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-      winnerHistory.unshift({
-        title: auction.title,
-        winner: auction.highestBidder,
-        amount: auction.highestBid,
-        time: timeStr
-      });
-    }
+    pushWinnerWithLot();
     // 2. Hentikan timer lama jika masih jalan
     if (timerInterval) clearInterval(timerInterval);
     // 3. Update OB & NB baru
@@ -291,15 +379,7 @@ io.on('connection', (socket) => {
   });
 
   socket.on('reset_auction', () => {
-    if (auction.highestBid > 0 && auction.highestBidder !== '-') {
-      const timeStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-      winnerHistory.unshift({
-        title: auction.title,
-        winner: auction.highestBidder,
-        amount: auction.highestBid,
-        time: timeStr
-      });
-    }
+    pushWinnerWithLot();
     auction.running = false;
     auction.isClosed = true;
     auction.sniperActive = false;
@@ -1273,6 +1353,52 @@ body.overlay-mode .ov-chat-item.bid-sah b{
   color:#86efac!important;
 }
 
+
+/* chat-rata-kanan */
+#chatBox, #chatLog, .chat-box, .chat-container, .chat-list {
+  text-align: right !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-end !important;
+}
+.chat-item, .chat-msg {
+  text-align: right !important;
+  margin-left: auto !important;
+}
+
+
+/* chat-rata-kanan-force */
+[id*="chat" i], [class*="chat" i],
+[id*="comment" i], [class*="comment" i],
+[id*="log" i], [class*="log" i] {
+  text-align: right !important;
+  align-items: flex-end !important;
+}
+[id*="chat" i] > div, [class*="chat" i] > div,
+[id*="comment" i] > div, [class*="comment" i] > div {
+  text-align: right !important;
+  justify-content: flex-end !important;
+  width: 100% !important;
+}
+
+
+/* ov-chat-rata-kanan */
+body.overlay-mode [class*="ov-chat"],
+body.overlay-mode [class*="ov-msg"],
+body.overlay-mode [class*="ov-comment"],
+body.overlay-mode .ov-feed,
+body.overlay-mode .chat-list {
+  text-align: right !important;
+  align-items: flex-end !important;
+  justify-content: flex-end !important;
+}
+body.overlay-mode [class*="ov-chat"] > div,
+body.overlay-mode [class*="ov-msg"] > div,
+body.overlay-mode [class*="ov-comment"] > div {
+  text-align: right !important;
+  justify-content: flex-end !important;
+}
+
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;700;800;900&display=swap" rel="stylesheet">
@@ -1328,6 +1454,17 @@ body.overlay-mode .ov-chat-item.bid-sah b{
       <div class="sec">Kontrol Lelang</div>
       <button id="btnCopy" class="btn-sm" onclick="copyRecap()">Salin Rekap</button>
     </div>
+    <div style="display:grid;grid-template-columns:1fr auto 1fr;gap:6px;align-items:end;margin-bottom:6px;background:rgba(255,255,255,.04);padding:7px;border-radius:8px;border:1px solid rgba(250,204,21,.28)">
+      <div>
+        <label style="color:#fde047">Nomor Lot</label>
+        <input id="inLotNo" type="text" value="1" oninput="syncLotInput()" onchange="syncLotInput()" style="padding:6px 8px;font-weight:800">
+      </div>
+      <button type="button" class="btn" style="background:#334155;padding:7px 9px;font-size:11px" onclick="socket.emit('step_lot')">+1</button>
+      <div>
+        <label style="color:#fde047">Suplier</label>
+        <select id="inSupSelect" onchange="syncSupSelect()" style="padding:6px 8px;font-weight:800"></select>
+      </div>
+    </div>
     <div class="acts">
       <button id="btnGo" class="btn b-go" onclick="socket.emit('start_auction')">Mulai</button>
       <button id="btnPa" class="btn b-pa" onclick="socket.emit('pause_auction')">Jeda</button>
@@ -1350,6 +1487,17 @@ body.overlay-mode .ov-chat-item.bid-sah b{
       <div style="display:flex;gap:4px;align-items:center"><span style="font-size:10px;width:20px">P4</span><input id="qOb3" type="number" placeholder="OB" style="width:100%;padding:4px;font-size:11px"><input id="qNb3" type="number" placeholder="NB" style="width:100%;padding:4px;font-size:11px"></div>
     </div>
     <button class="btn" style="background:#16a34a;width:100%;margin-top:8px;padding:6px;font-size:11px" onclick="saveQuickPresets()">Simpan Preset Quick Start</button>
+    <div style="margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,.12)">
+      <div style="font-size:11px;font-weight:700;color:#fde047;margin-bottom:6px">Setting Suplier &amp; Auto Lot</div>
+      <label style="display:flex;align-items:center;gap:6px;font-size:11px;color:#e2e8f0;margin-bottom:8px;cursor:pointer">
+        <input id="chkAutoLot" type="checkbox" style="width:auto" onchange="syncAutoLot()"> Auto +1 Nomor Lot tiap sesi selesai
+      </label>
+      <div style="display:grid;grid-template-columns:1fr auto auto;gap:5px">
+        <input id="inNewSup" type="text" placeholder="Kode/Nama Suplier (mis: B / Budi)" style="padding:5px 7px;font-size:11px">
+        <button type="button" class="btn" style="background:#0284c7;padding:5px 9px;font-size:11px" onclick="addSupplierUI()">Tambah</button>
+        <button type="button" class="btn" style="background:#7f1d1d;padding:5px 9px;font-size:11px" onclick="delSupplierUI()">Hapus</button>
+      </div>
+    </div>
   </details>
     <div class="chat-mon" id="lastChat">Chat masuk: menunggu komentar LIVE...</div>
   </div>
@@ -1459,11 +1607,13 @@ function safeReset(){
 
 function exportWinnersCSV(){
   if (!latestState || !latestState.winnerHistory || !latestState.winnerHistory.length) return;
-  const rows = [['No', 'Waktu', 'Judul Lelang', 'Pemenang', 'Nominal']];
+  const rows = [['No', 'Waktu', 'Lot', 'Suplier', 'Judul Lelang', 'Pemenang', 'Nominal']];
   latestState.winnerHistory.slice().reverse().forEach((w, i) => {
     rows.push([
       i + 1,
       w.time || '-',
+      '"' + String(w.lot || '-').replace(/"/g, '""') + '"',
+      '"' + String(w.supplier || '-').replace(/"/g, '""') + '"',
       '"' + String(w.title || '').replace(/"/g, '""') + '"',
       '"' + String(w.winner || '').replace(/"/g, '""') + '"',
       w.amount
@@ -1607,6 +1757,34 @@ function syncOverlayWinners(list) {
   box.innerHTML = '<div class="ov-win-title">RIWAYAT PEMENANG</div>' + html;
 }
 
+function syncLotInput(){
+  const el = document.getElementById('inLotNo');
+  if (!el) return;
+  const v = el.value.trim();
+  if (!v) return;
+  socket.emit('update_lot_state', { currentLot: v });
+}
+function syncSupSelect(){
+  const el = document.getElementById('inSupSelect');
+  if (el) socket.emit('update_lot_state', { currentSupplier: el.value });
+}
+function syncAutoLot(){
+  const el = document.getElementById('chkAutoLot');
+  if (el) socket.emit('update_lot_state', { autoIncrement: el.checked });
+}
+function addSupplierUI(){
+  const el = document.getElementById('inNewSup');
+  if (!el || !el.value.trim()) return;
+  socket.emit('add_supplier', el.value.trim());
+  el.value = '';
+}
+function delSupplierUI(){
+  const sel = document.getElementById('inSupSelect');
+  if (!sel || !sel.value) return;
+  if (confirm('Hapus suplier "' + sel.value + '" dari daftar?')) {
+    socket.emit('remove_supplier', sel.value);
+  }
+}
 function copyRecap(){
   if (!latestState || !latestState.recapList || !latestState.recapList.length) return;
   const lines = ['REKAP ' + latestState.title, 'Pemenang: ' + latestState.highestBidder + ' (' + latestState.highestBid + ')', '---'];
@@ -1687,6 +1865,22 @@ socket.on('auction_state', s => {
     formInit = true;
   }
 
+  if (s.lotState) {
+    const lotEl = document.getElementById('inLotNo');
+    if (lotEl && document.activeElement !== lotEl) lotEl.value = s.lotState.currentLot || '1';
+    const chkEl = document.getElementById('chkAutoLot');
+    if (chkEl) chkEl.checked = s.lotState.autoIncrement !== false;
+    const supEl = document.getElementById('inSupSelect');
+    if (supEl) {
+      const listSup = Array.isArray(s.lotState.suppliers) && s.lotState.suppliers.length ? s.lotState.suppliers : ['KM'];
+      const curKey = listSup.join('|');
+      if (supEl.dataset.keys !== curKey) {
+        supEl.innerHTML = listSup.map(x => '<option value="' + x + '">' + x + '</option>').join('');
+        supEl.dataset.keys = curKey;
+      }
+      if (document.activeElement !== supEl) supEl.value = s.lotState.currentSupplier || listSup[0];
+    }
+  }
   document.getElementById('uTitle').textContent = s.title;
   const nbTxt = s.nb === 0 ? 'NB Bebas' : 'NB' + s.nb;
   document.getElementById('uObNb').innerHTML = 'OB' + s.ob + '<span>' + nbTxt + '</span>';
@@ -1725,7 +1919,7 @@ socket.on('auction_state', s => {
   if (wf) {
     wf.innerHTML = !wList.length
       ? '<div class="empty-row">Belum ada pemenang tersimpan</div>'
-      : wList.map((w,i) => '<div class="row"><b>'+(wList.length-i)+'. '+w.title+' ('+w.winner+')</b><span>'+w.amount+'</span></div>').join('');
+      : wList.map((w,i) => '<div class="row"><b>'+(wList.length-i)+'. Lot #'+(w.lot||'-')+(w.supplier?' ['+w.supplier+']':'')+' - '+w.winner+'</b><span>'+w.amount+'</span></div>').join('');
   }
 });
 </script>
