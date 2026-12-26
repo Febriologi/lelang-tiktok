@@ -2288,6 +2288,48 @@ body.overlay-mode #ovCenterLastBid {
   }
 })();
 </script>
+<script>
+/* sfx-lelang-mp3 */
+(function() {
+  const sfxStart  = new Audio('/start.mp3');
+  const sfxSniper = new Audio('/snip.mp3');
+  const sfxClose  = new Audio('/close.mp3');
+
+  // Atur volume (0.1 sampai 1.0)
+  sfxStart.volume  = 0.85;
+  sfxSniper.volume = 0.80;
+  sfxClose.volume  = 0.95;
+
+  function playSound(audio) {
+    try {
+      audio.currentTime = 0; // ulang dari awal jika masih berbunyi
+      audio.play().catch(function() {});
+    } catch (e) {}
+  }
+
+  function attachAudio() {
+    if (typeof socket === 'undefined' || !socket || !socket.on) return false;
+    socket.on('chat_marker', function(m) {
+      if (!m || !m.kind) return;
+      if (m.kind === 'start')  playSound(sfxStart);
+      if (m.kind === 'sniper') playSound(sfxSniper);
+      if (m.kind === 'close')  playSound(sfxClose);
+    });
+    return true;
+  }
+
+  // Buka kunci autoplay browser saat klik pertama di layar
+  document.addEventListener('click', function() {
+    [sfxStart, sfxSniper, sfxClose].forEach(a => {
+      a.play().then(() => { a.pause(); a.currentTime = 0; }).catch(() => {});
+    });
+  }, { once: true });
+
+  if (!attachAudio()) {
+    const _t = setInterval(() => { if (attachAudio()) clearInterval(_t); }, 500);
+  }
+})();
+</script>
 </body>
 </html>`);
 });
