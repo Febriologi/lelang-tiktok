@@ -1367,19 +1367,6 @@ body.overlay-mode .ov-chat-item.bid-sah b{
 }
 
 
-/* chat-rata-kanan-force */
-[id*="chat" i], [class*="chat" i],
-[id*="comment" i], [class*="comment" i],
-[id*="log" i], [class*="log" i] {
-  text-align: right !important;
-  align-items: flex-end !important;
-}
-[id*="chat" i] > div, [class*="chat" i] > div,
-[id*="comment" i] > div, [class*="comment" i] > div {
-  text-align: right !important;
-  justify-content: flex-end !important;
-  width: 100% !important;
-}
 
 
 
