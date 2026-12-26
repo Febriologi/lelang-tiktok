@@ -2041,9 +2041,9 @@ body.chat-tall #ovChat{
   min-height:480px!important;
 }
 /* chat-half-bottom-right */
-body.overlay-mode [class*="ov-chat"],
-body.overlay-mode [class*="chat-list"],
-body.overlay-mode [class*="ov-feed"],
+body.overlay-mode [class*="ov-chat"]:not([class*="item"]):not([class*="row"]):not([class*="line"]):not([class*="msg"]),
+body.overlay-mode .chat-list,
+body.overlay-mode .ov-feed,
 body.overlay-mode #chatLog,
 body.overlay-mode #chatBox {
   display: flex !important;
@@ -2059,6 +2059,30 @@ body.overlay-mode #chatBox {
   right: 8px !important;
   left: auto !important;
   bottom: 185px !important;
+  text-align: right !important;
+}
+
+/* Reset posisi SEMUA elemen baris di dalam kotak chat agar tidak menumpuk */
+body.overlay-mode [class*="ov-chat"] *,
+body.overlay-mode .chat-list *,
+body.overlay-mode .ov-feed *,
+body.overlay-mode #chatLog *,
+body.overlay-mode #chatBox * {
+  position: static !important;
+  float: none !important;
+  transform: none !important;
+}
+
+body.overlay-mode [class*="ov-chat"] > div,
+body.overlay-mode .chat-list > div,
+body.overlay-mode .ov-feed > div,
+body.overlay-mode #chatLog > div,
+body.overlay-mode #chatBox > div {
+  display: block !important;
+  width: 100% !important;
+  line-height: 1.35 !important;
+  white-space: normal !important;
+  word-break: break-word !important;
   text-align: right !important;
 }
 
