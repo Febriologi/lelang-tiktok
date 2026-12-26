@@ -2058,7 +2058,7 @@ body.overlay-mode #chatBox {
   position: fixed !important;
   right: 8px !important;
   left: auto !important;
-  bottom: 185px !important;
+  bottom: 15px !important;
   text-align: right !important;
 }
 
@@ -2099,6 +2099,23 @@ body.overlay-mode #chatBox > div {
   white-space: normal !important;
   word-break: break-word !important;
   text-align: right !important;
+}
+/* perbesar-bid-tertinggi */
+body.overlay-mode .timer + *,
+body.overlay-mode .highest-bid,
+body.overlay-mode #highestBidder,
+body.overlay-mode #highestBid {
+  font-size: 18px !important; /* ubah ke 20px–22px jika kurang besar */
+  font-weight: 900 !important;
+  color: #fde047 !important; /* kuning emas */
+  text-shadow:
+    0 0 8px rgba(250, 204, 21, 0.8),
+    1.5px 1.5px 0 #000,
+    -1.5px -1.5px 0 #000,
+    1.5px -1.5px 0 #000,
+    -1.5px 1.5px 0 #000 !important;
+  letter-spacing: 0.3px !important;
+  line-height: 1.25 !important;
 }
 </style>
 <script>
