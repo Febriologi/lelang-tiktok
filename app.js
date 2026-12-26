@@ -2040,7 +2040,42 @@ body.chat-tall #ovChat{
   max-height:480px!important;
   min-height:480px!important;
 }
+/* chat-half-bottom-right */
+body.overlay-mode [class*="ov-chat"],
+body.overlay-mode [class*="chat-list"],
+body.overlay-mode [class*="ov-feed"],
+body.overlay-mode #chatLog,
+body.overlay-mode #chatBox {
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: flex-end !important;
+  align-items: flex-end !important;
+  gap: 3px !important;
+  width: 48% !important;
+  max-width: 48% !important;
+  max-height: 28vh !important;
+  overflow: hidden !important;
+  position: fixed !important;
+  right: 8px !important;
+  left: auto !important;
+  bottom: 185px !important;
+  text-align: right !important;
+}
 
+/* Pastikan tiap baris bidder turun ke bawah & tidak saling menumpuk */
+body.overlay-mode [class*="ov-chat"] > div,
+body.overlay-mode [class*="chat-list"] > div,
+body.overlay-mode [class*="ov-feed"] > div,
+body.overlay-mode #chatLog > div,
+body.overlay-mode #chatBox > div {
+  position: static !important;
+  display: block !important;
+  width: 100% !important;
+  line-height: 1.35 !important;
+  white-space: normal !important;
+  word-break: break-word !important;
+  text-align: right !important;
+}
 </style>
 <script>
 (function() {
