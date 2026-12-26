@@ -1382,22 +1382,7 @@ body.overlay-mode .ov-chat-item.bid-sah b{
 }
 
 
-/* ov-chat-rata-kanan */
-body.overlay-mode [class*="ov-chat"],
-body.overlay-mode [class*="ov-msg"],
-body.overlay-mode [class*="ov-comment"],
-body.overlay-mode .ov-feed,
-body.overlay-mode .chat-list {
-  text-align: right !important;
-  align-items: flex-end !important;
-  justify-content: flex-end !important;
-}
-body.overlay-mode [class*="ov-chat"] > div,
-body.overlay-mode [class*="ov-msg"] > div,
-body.overlay-mode [class*="ov-comment"] > div {
-  text-align: right !important;
-  justify-content: flex-end !important;
-}
+
 
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2068,24 +2053,7 @@ body.chat-tall #ovChat{
   max-height:480px!important;
   min-height:480px!important;
 }
-/* chat-half-bottom-right */
-body.overlay-mode [class*="ov-chat"],
-body.overlay-mode [class*="chat-list"],
-body.overlay-mode [class*="ov-feed"],
-body.overlay-mode #chatLog,
-body.overlay-mode #chatBox {
-  width: 50% !important;
-  max-width: 50% !important;
-  max-height: 35vh !important;
-  overflow: hidden !important;
-  margin-left: auto !important;
-  position: fixed !important;
-  right: 8px !important;
-  left: auto !important;
-  bottom: 10px !important;
-  text-align: right !important;
-  align-items: flex-end !important;
-}
+
 </style>
 <script>
 (function() {
