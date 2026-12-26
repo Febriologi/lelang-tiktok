@@ -15,6 +15,7 @@ let recentChats = [];
 let winnerHistory = [];
 const fs = require('fs');
 const path = require('path');
+app.use(express.static(__dirname));
 const LOT_CONFIG_FILE = path.join(__dirname, 'lot_config.json');
 
 let lotState = {
