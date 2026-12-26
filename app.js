@@ -2101,21 +2101,18 @@ body.overlay-mode #chatBox > div {
   text-align: right !important;
 }
 /* perbesar-bid-tertinggi */
-body.overlay-mode .timer + *,
-body.overlay-mode .highest-bid,
-body.overlay-mode #highestBidder,
-body.overlay-mode #highestBid {
-  font-size: 18px !important; /* ubah ke 20px–22px jika kurang besar */
+body.overlay-mode #ovCenterLastBid {
+  font-size: 16px !important; /* ubah ke 18px jika masih kurang besar */
+  height: auto !important;
+  line-height: 1.25 !important;
   font-weight: 900 !important;
-  color: #fde047 !important; /* kuning emas */
+  color: #fde047 !important;
   text-shadow:
     0 0 8px rgba(250, 204, 21, 0.8),
     1.5px 1.5px 0 #000,
     -1.5px -1.5px 0 #000,
     1.5px -1.5px 0 #000,
     -1.5px 1.5px 0 #000 !important;
-  letter-spacing: 0.3px !important;
-  line-height: 1.25 !important;
 }
 </style>
 <script>
