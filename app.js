@@ -1608,6 +1608,24 @@ body.overlay-mode .badge-row {
   font-size: 11.5px !important;
   line-height: 1.2 !important;
 }
+/* === RAPIKAN POSISI & TAMPILAN SIAP/JEDA & NO BID NO SNIPER === */
+body.overlay-mode .main-grid {
+  padding-bottom: 22px !important;
+}
+body.overlay-mode .badge-row {
+  position: relative !important;
+  top: -20px !important;
+  margin: 0 auto !important;
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  gap: 8px !important;
+  font-size: 11.5px !important;
+  font-weight: 900 !important;
+  letter-spacing: 0.4px !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95) !important;
+  z-index: 10 !important;
+}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;700;800;900&display=swap" rel="stylesheet">
@@ -2513,6 +2531,24 @@ body.overlay-mode .badge-row {
   font-size: 11.5px !important;
   line-height: 1.2 !important;
 }
+/* === RAPIKAN POSISI & TAMPILAN SIAP/JEDA & NO BID NO SNIPER === */
+body.overlay-mode .main-grid {
+  padding-bottom: 22px !important;
+}
+body.overlay-mode .badge-row {
+  position: relative !important;
+  top: -20px !important;
+  margin: 0 auto !important;
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  gap: 8px !important;
+  font-size: 11.5px !important;
+  font-weight: 900 !important;
+  letter-spacing: 0.4px !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95) !important;
+  z-index: 10 !important;
+}
 </style>
 <script>
 (function() {
@@ -2649,6 +2685,7 @@ const PORT = process.env.SERVER_PORT || process.env.PORT || 3000;
 server.listen(PORT, '0.0.0.0', () => {
   console.log('SERVER LELANG AKTIF: http://localhost:' + PORT);
 });
+
 
 
 
