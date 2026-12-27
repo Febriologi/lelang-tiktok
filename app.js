@@ -1782,6 +1782,42 @@ body.overlay-mode .ov-chat {
   backdrop-filter: blur(1.5px) !important;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95) !important;
 }
+/* === HAPUS GERIGI TEKS OVERLAY (ANTI-ALIASING MULUS UNTUK 720x1280) === */
+body.overlay-mode,
+body.overlay-mode * {
+  font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
+  text-rendering: optimizeLegibility !important;
+  -webkit-font-smoothing: subpixel-antialiased !important;
+  -moz-osx-font-smoothing: auto !important;
+}
+body.overlay-mode .ov-winners,
+body.overlay-mode .main-grid,
+body.overlay-mode .recap-box,
+body.overlay-mode #ovChat,
+body.overlay-mode .ov-chat {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+body.overlay-mode .ov-win-title,
+body.overlay-mode .recap-hd,
+body.overlay-mode .main-grid .title-sm {
+  font-weight: 700 !important;
+  text-shadow: none !important;
+  letter-spacing: 0.3px !important;
+}
+body.overlay-mode .ov-win-item,
+body.overlay-mode .recap-box .row,
+body.overlay-mode .ov-winners > div:not(.ov-win-title),
+body.overlay-mode #ovChat,
+body.overlay-mode .ov-chat {
+  font-weight: 600 !important;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.75) !important;
+  letter-spacing: 0.2px !important;
+}
+body.overlay-mode .main-grid .obnb-txt {
+  font-weight: 800 !important;
+  text-shadow: none !important;
+}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;700;800;900&display=swap" rel="stylesheet">
@@ -2861,6 +2897,42 @@ body.overlay-mode .ov-chat {
   backdrop-filter: blur(1.5px) !important;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95) !important;
 }
+/* === HAPUS GERIGI TEKS OVERLAY (ANTI-ALIASING MULUS UNTUK 720x1280) === */
+body.overlay-mode,
+body.overlay-mode * {
+  font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
+  text-rendering: optimizeLegibility !important;
+  -webkit-font-smoothing: subpixel-antialiased !important;
+  -moz-osx-font-smoothing: auto !important;
+}
+body.overlay-mode .ov-winners,
+body.overlay-mode .main-grid,
+body.overlay-mode .recap-box,
+body.overlay-mode #ovChat,
+body.overlay-mode .ov-chat {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+body.overlay-mode .ov-win-title,
+body.overlay-mode .recap-hd,
+body.overlay-mode .main-grid .title-sm {
+  font-weight: 700 !important;
+  text-shadow: none !important;
+  letter-spacing: 0.3px !important;
+}
+body.overlay-mode .ov-win-item,
+body.overlay-mode .recap-box .row,
+body.overlay-mode .ov-winners > div:not(.ov-win-title),
+body.overlay-mode #ovChat,
+body.overlay-mode .ov-chat {
+  font-weight: 600 !important;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.75) !important;
+  letter-spacing: 0.2px !important;
+}
+body.overlay-mode .main-grid .obnb-txt {
+  font-weight: 800 !important;
+  text-shadow: none !important;
+}
 </style>
 <script>
 (function() {
@@ -2997,6 +3069,7 @@ const PORT = process.env.SERVER_PORT || process.env.PORT || 3000;
 server.listen(PORT, '0.0.0.0', () => {
   console.log('SERVER LELANG AKTIF: http://localhost:' + PORT);
 });
+
 
 
 
