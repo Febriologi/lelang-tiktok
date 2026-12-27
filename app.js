@@ -1532,6 +1532,18 @@ body.overlay-mode #ovTimer {
   font-weight: 900 !important;
   text-shadow: 0 2px 4px rgba(0, 0, 0, 0.95) !important;
 }
+/* === RAPIKAN JARAK JUDUL LELANG BRUTAL & OBNB === */
+body.overlay-mode .main-grid .title-sm {
+  line-height: 1.35 !important;
+  margin-bottom: 4px !important;
+  display: block !important;
+}
+body.overlay-mode .main-grid .obnb-txt {
+  line-height: 1.35 !important;
+  margin-top: 2px !important;
+  margin-bottom: 4px !important;
+  display: block !important;
+}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;700;800;900&display=swap" rel="stylesheet">
@@ -2361,6 +2373,18 @@ body.overlay-mode #ovTimer {
   font-weight: 900 !important;
   text-shadow: 0 2px 4px rgba(0, 0, 0, 0.95) !important;
 }
+/* === RAPIKAN JARAK JUDUL LELANG BRUTAL & OBNB === */
+body.overlay-mode .main-grid .title-sm {
+  line-height: 1.35 !important;
+  margin-bottom: 4px !important;
+  display: block !important;
+}
+body.overlay-mode .main-grid .obnb-txt {
+  line-height: 1.35 !important;
+  margin-top: 2px !important;
+  margin-bottom: 4px !important;
+  display: block !important;
+}
 </style>
 <script>
 (function() {
@@ -2497,5 +2521,6 @@ const PORT = process.env.SERVER_PORT || process.env.PORT || 3000;
 server.listen(PORT, '0.0.0.0', () => {
   console.log('SERVER LELANG AKTIF: http://localhost:' + PORT);
 });
+
 
 
