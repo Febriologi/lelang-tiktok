@@ -17,6 +17,16 @@ const fs = require('fs');
 const path = require('path');
 app.use(express.static(__dirname));
 const LOT_CONFIG_FILE = path.join(__dirname, 'lot_config.json');
+const WINNERS_FILE = path.join(__dirname, 'winners.json');
+try {
+  if (fs.existsSync(WINNERS_FILE)) {
+    const lw = JSON.parse(fs.readFileSync(WINNERS_FILE, 'utf8'));
+    if (Array.isArray(lw)) winnerHistory = lw;
+  }
+} catch (e) {}
+function saveWinners() {
+  try { fs.writeFileSync(WINNERS_FILE, JSON.stringify(winnerHistory, null, 2)); } catch (e) {}
+}
 
 let lotState = {
   currentLot: '1',
@@ -56,7 +66,7 @@ function nextLotNumber(raw) {
 }
 
 function pushWinnerWithLot() {
-  if (auction.highestBid > 0 && auction.highestBidder !== '-') {
+  if (auction.bids.length > 0 && auction.highestBidder !== '-') {
     const timeStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
     winnerHistory.unshift({
       lot: lotState.currentLot || '1',
@@ -70,6 +80,7 @@ function pushWinnerWithLot() {
       lotState.currentLot = nextLotNumber(lotState.currentLot);
       saveLotState();
     }
+    saveWinners();
   }
 }
 
@@ -128,7 +139,6 @@ function startTimer() {
           clearInterval(timerInterval);
           console.log('[FASE] Lelang Selesai');
           pushChatMarker('close', 'CLOSE');
-          auction.running = false;
         }
       }
       broadcastState();
@@ -141,13 +151,13 @@ function startTimer() {
 }
 
 function isValidBidAmount(val) {
-  if (auction.highestBid === 0) {
+  if (auction.bids.length === 0) {
     if (auction.ob > 0) {
       if (val < auction.ob) return false;
       if (auction.nb > 0 && ((val - auction.ob) % auction.nb !== 0)) return false;
       return true;
     } else {
-      if (val <= 0) return false;
+      if (val < 0) return false;
       if (auction.nb > 0 && (val % auction.nb !== 0)) return false;
       return true;
     }
@@ -172,8 +182,7 @@ function processComment(uniqueId, nickname, commentText) {
 
   let val = NaN;
   if (/^ob$/i.test(cleaned)) {
-    if (auction.ob > 0) val = auction.ob;
-    else return;
+    val = auction.ob;
   } else {
     const cleanBid = cleaned.replace(/^(ob|nb|bid|gas|masuk)\s*[:=-]?\s*/i, '');
     const match = cleanBid.match(/^(\d+(?:[.,]\d{3})*|\d+(?:[.,]\d+)?)\s*(k|rb|ribu)?$/i);
@@ -184,7 +193,7 @@ function processComment(uniqueId, nickname, commentText) {
     val = parseFloat(rawNum);
   }
 
-  if (isNaN(val) || val <= 0) return;
+  if (isNaN(val) || val < 0) return;
 
   const userKey = String(uniqueId || nickname).toLowerCase().trim();
   const displayUser = nickname || uniqueId;
@@ -290,7 +299,7 @@ io.on('connection', (socket) => {
       auction.timeLeft = auction.mainDuration;
       auction.sniperActive = false;
     }
-    pushChatMarker('start', 'OB' + auction.ob + ' NB' + auction.nb + ' MULAI');
+    pushChatMarker('start', 'OB' + auction.ob + (auction.nb === 0 ? ' NB BEBAS' : ' NB' + auction.nb) + ' MULAI');
     startTimer();
     broadcastState();
   });
@@ -356,7 +365,7 @@ io.on('connection', (socket) => {
     auction.timeLeft = auction.mainDuration || 30;
     auction.isClosed = false;
     // 5. Mulai timer persis seperti start_auction
-    pushChatMarker('start', 'OB' + auction.ob + ' NB' + auction.nb + ' MULAI');
+    pushChatMarker('start', 'OB' + auction.ob + (auction.nb === 0 ? ' NB BEBAS' : ' NB' + auction.nb) + ' MULAI');
     startTimer();
     broadcastState();
   });
@@ -376,6 +385,7 @@ io.on('connection', (socket) => {
 
   socket.on('clear_winners', () => {
     winnerHistory = [];
+    saveWinners();
     broadcastState();
   });
 
@@ -430,7 +440,7 @@ async function fetchOverlayWinners() {
     box.innerHTML = '<div class="ov-win-title">RIWAYAT PEMENANG</div>' + html;
   } catch (e) {}
 }
-setInterval(fetchOverlayWinners, 1500);
+// polling fetchOverlayWinners dimatikan
 setTimeout(fetchOverlayWinners, 300);
 
 </script>
@@ -1188,7 +1198,7 @@ body.overlay-mode .recap-box .box-bid{
 }
 /* Perkecil sedikit judul/obnb/timer di kotak tengah agar Last Bid muat di bawah timer */
 body.overlay-mode .main-grid .title{ font-size:9.5px!important; line-height:1.1!important; }
-body.overlay-mode .main-grid [class*="obnb"]{ font-size:9px!important; line-height:1.1!important; }
+body.overlay-mode .main-grid [class*="obnb"]{ font-size:12px!important; line-height:1.15!important; font-weight:800!important; }
 body.overlay-mode .main-grid .timer,
 body.overlay-mode .main-grid [class*="timer"]{ font-size:32px!important; line-height:1!important; }
 /* Last Bid baru di bawah timer (dalam kotak tengah) */
@@ -1372,6 +1382,31 @@ body.overlay-mode .ov-chat-item.bid-sah b{
 
 
 
+
+/* === FIX ADMIN RATA KIRI & OVERLAY CHAT 48% KANAN BAWAH === */
+body:not(.overlay-mode) .panel,
+body:not(.overlay-mode) .panel label,
+body:not(.overlay-mode) .panel .sec,
+body:not(.overlay-mode) .panel .chat-mon,
+body:not(.overlay-mode) #ovWinners {
+  text-align: left !important;
+}
+body:not(.overlay-mode) .panel .grid,
+body:not(.overlay-mode) .panel input,
+body:not(.overlay-mode) .panel select {
+  text-align: left !important;
+}
+body.overlay-mode #ovChat,
+body.overlay-mode .ov-chat {
+  position: fixed !important;
+  left: auto !important;
+  right: 8px !important;
+  bottom: 15px !important;
+  width: 48% !important;
+  max-width: 48% !important;
+  text-align: right !important;
+  align-items: flex-end !important;
+}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;700;800;900&display=swap" rel="stylesheet">
@@ -1888,6 +1923,7 @@ socket.on('auction_state', s => {
     : list.map((x,i) => '<div class="row'+(i===0?' top1':'')+'"><b>#'+(i+1)+' '+x.user+'</b><span>'+x.amount+'</span></div>').join('');
 
   const wList = s.winnerHistory || [];
+  if (typeof syncOverlayWinners === 'function') syncOverlayWinners(wList);
   const wf = document.getElementById('uWinners');
   if (wf) {
     wf.innerHTML = !wList.length
@@ -1924,7 +1960,7 @@ socket.on('auction_state', s => {
       console.log('ERR_OV_WIN:', e);
     }
   }
-  setInterval(renderOvWinnersDirect, 1000);
+  // polling /api/winners dimatikan (sudah via socket auction_state)
   setTimeout(renderOvWinnersDirect, 200);
 })();
 </script>
@@ -1985,7 +2021,7 @@ socket.on('auction_state', s => {
     var uAmt = document.getElementById('uAmt');
     var nama = uWin ? uWin.textContent.trim() : '-';
     var amt = uAmt ? uAmt.textContent.trim() : '0';
-    var nextHtml = (!nama || nama === '-' || amt === '0')
+    var nextHtml = (!nama || nama === '-')
       ? '<span style="opacity:.7;font-weight:500">- 0</span>'
       : (nama + ' <b>' + amt + '</b>');
     if (el.innerHTML !== nextHtml) el.innerHTML = nextHtml;
@@ -2142,17 +2178,7 @@ body.overlay-mode #ovCenterLastBid {
     _lastChatTall = isTall;
   }
 
-  setInterval(function() {
-    if (Date.now() < _ignorePollUntil) return;
-    fetch('/api/chat-size?_=' + Date.now())
-      .then(function(r) { return r.json(); })
-      .then(function(d) {
-        if (Date.now() < _ignorePollUntil) return;
-        var serverTall = !!d.tall;
-        if (_lastChatTall !== serverTall) applyChatTallUI(serverTall);
-      })
-      .catch(function() {});
-  }, 800);
+  // polling /api/chat-size dimatikan (sudah sinkron via socket chatSize)
 
   document.addEventListener('click', function(e) {
     var btn = e.target && e.target.closest('#btnChatSize');
