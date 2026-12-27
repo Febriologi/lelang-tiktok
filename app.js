@@ -1544,6 +1544,31 @@ body.overlay-mode .main-grid .obnb-txt {
   margin-bottom: 4px !important;
   display: block !important;
 }
+/* === FIX TERPOTONG & RAPIKAN KOTAK TIMER 720x1280 === */
+body.overlay-mode .main-grid {
+  overflow: visible !important;
+  height: auto !important;
+  min-height: 0 !important;
+  padding-top: 6px !important;
+  padding-bottom: 6px !important;
+}
+body.overlay-mode .main-grid .title-sm {
+  font-size: 12px !important;
+  line-height: 1.15 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+body.overlay-mode .main-grid .obnb-txt {
+  font-size: 13.5px !important;
+  line-height: 1.15 !important;
+  margin: 2px 0 !important;
+  padding: 0 !important;
+}
+body.overlay-mode .badge-row {
+  font-size: 12px !important;
+  line-height: 1.15 !important;
+  margin: 2px 0 0 0 !important;
+}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;700;800;900&display=swap" rel="stylesheet">
@@ -2385,6 +2410,31 @@ body.overlay-mode .main-grid .obnb-txt {
   margin-bottom: 4px !important;
   display: block !important;
 }
+/* === FIX TERPOTONG & RAPIKAN KOTAK TIMER 720x1280 === */
+body.overlay-mode .main-grid {
+  overflow: visible !important;
+  height: auto !important;
+  min-height: 0 !important;
+  padding-top: 6px !important;
+  padding-bottom: 6px !important;
+}
+body.overlay-mode .main-grid .title-sm {
+  font-size: 12px !important;
+  line-height: 1.15 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+body.overlay-mode .main-grid .obnb-txt {
+  font-size: 13.5px !important;
+  line-height: 1.15 !important;
+  margin: 2px 0 !important;
+  padding: 0 !important;
+}
+body.overlay-mode .badge-row {
+  font-size: 12px !important;
+  line-height: 1.15 !important;
+  margin: 2px 0 0 0 !important;
+}
 </style>
 <script>
 (function() {
@@ -2521,6 +2571,7 @@ const PORT = process.env.SERVER_PORT || process.env.PORT || 3000;
 server.listen(PORT, '0.0.0.0', () => {
   console.log('SERVER LELANG AKTIF: http://localhost:' + PORT);
 });
+
 
 
 
