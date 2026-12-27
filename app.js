@@ -1724,6 +1724,64 @@ body.overlay-mode .main-grid #ovTimer {
   line-height: 1.05 !important;
   margin: 2px 0 !important;
 }
+/* === TEMA ADU BERAT: RIWAYAT, TIMER, REKAP BID & CHAT OVERLAY === */
+body.overlay-mode .ov-winners,
+body.overlay-mode .main-grid,
+body.overlay-mode .recap-box {
+  background: linear-gradient(180deg, rgba(6, 28, 38, 0.76) 0%, rgba(4, 16, 24, 0.72) 100%) !important;
+  border: 1.5px solid rgba(72, 239, 200, 0.55) !important;
+  border-radius: 12px !important;
+  box-shadow: 0 0 10px rgba(72, 239, 200, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+  backdrop-filter: blur(2px) !important;
+}
+body.overlay-mode .ov-win-title,
+body.overlay-mode .recap-hd {
+  color: #fde047 !important;
+  font-size: 12px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.5px !important;
+  border-bottom: 1px solid rgba(72, 239, 200, 0.3) !important;
+  padding-bottom: 3px !important;
+  margin-bottom: 4px !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9) !important;
+}
+body.overlay-mode .ov-win-item,
+body.overlay-mode .recap-box .row,
+body.overlay-mode .ov-winners > div:not(.ov-win-title) {
+  color: #f8fafc !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  line-height: 1.35 !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95) !important;
+}
+body.overlay-mode .main-grid .title-sm {
+  color: #5eead4 !important;
+  font-size: 12px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.6px !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9) !important;
+}
+body.overlay-mode .main-grid .obnb-txt {
+  color: #fde047 !important;
+  font-size: 13px !important;
+  font-weight: 900 !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95) !important;
+}
+body.overlay-mode .main-grid .timer-val,
+body.overlay-mode .main-grid #ovTimer {
+  color: #ffffff !important;
+  text-shadow: 0 0 10px rgba(94, 234, 212, 0.4), 0 2px 4px rgba(0, 0, 0, 0.95) !important;
+}
+body.overlay-mode #ovChat,
+body.overlay-mode .ov-chat {
+  background: rgba(5, 22, 32, 0.42) !important;
+  border: 1px solid rgba(72, 239, 200, 0.35) !important;
+  border-radius: 10px !important;
+  padding: 6px 8px !important;
+  box-shadow: 0 0 8px rgba(72, 239, 200, 0.12) !important;
+  backdrop-filter: blur(1.5px) !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95) !important;
+}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;700;800;900&display=swap" rel="stylesheet">
@@ -2745,6 +2803,64 @@ body.overlay-mode .main-grid #ovTimer {
   line-height: 1.05 !important;
   margin: 2px 0 !important;
 }
+/* === TEMA ADU BERAT: RIWAYAT, TIMER, REKAP BID & CHAT OVERLAY === */
+body.overlay-mode .ov-winners,
+body.overlay-mode .main-grid,
+body.overlay-mode .recap-box {
+  background: linear-gradient(180deg, rgba(6, 28, 38, 0.76) 0%, rgba(4, 16, 24, 0.72) 100%) !important;
+  border: 1.5px solid rgba(72, 239, 200, 0.55) !important;
+  border-radius: 12px !important;
+  box-shadow: 0 0 10px rgba(72, 239, 200, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+  backdrop-filter: blur(2px) !important;
+}
+body.overlay-mode .ov-win-title,
+body.overlay-mode .recap-hd {
+  color: #fde047 !important;
+  font-size: 12px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.5px !important;
+  border-bottom: 1px solid rgba(72, 239, 200, 0.3) !important;
+  padding-bottom: 3px !important;
+  margin-bottom: 4px !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9) !important;
+}
+body.overlay-mode .ov-win-item,
+body.overlay-mode .recap-box .row,
+body.overlay-mode .ov-winners > div:not(.ov-win-title) {
+  color: #f8fafc !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  line-height: 1.35 !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95) !important;
+}
+body.overlay-mode .main-grid .title-sm {
+  color: #5eead4 !important;
+  font-size: 12px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.6px !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9) !important;
+}
+body.overlay-mode .main-grid .obnb-txt {
+  color: #fde047 !important;
+  font-size: 13px !important;
+  font-weight: 900 !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95) !important;
+}
+body.overlay-mode .main-grid .timer-val,
+body.overlay-mode .main-grid #ovTimer {
+  color: #ffffff !important;
+  text-shadow: 0 0 10px rgba(94, 234, 212, 0.4), 0 2px 4px rgba(0, 0, 0, 0.95) !important;
+}
+body.overlay-mode #ovChat,
+body.overlay-mode .ov-chat {
+  background: rgba(5, 22, 32, 0.42) !important;
+  border: 1px solid rgba(72, 239, 200, 0.35) !important;
+  border-radius: 10px !important;
+  padding: 6px 8px !important;
+  box-shadow: 0 0 8px rgba(72, 239, 200, 0.12) !important;
+  backdrop-filter: blur(1.5px) !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95) !important;
+}
 </style>
 <script>
 (function() {
@@ -2881,6 +2997,7 @@ const PORT = process.env.SERVER_PORT || process.env.PORT || 3000;
 server.listen(PORT, '0.0.0.0', () => {
   console.log('SERVER LELANG AKTIF: http://localhost:' + PORT);
 });
+
 
 
 
