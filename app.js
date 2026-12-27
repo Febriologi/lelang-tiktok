@@ -1495,6 +1495,43 @@ body.overlay-mode .ov-chat {
   letter-spacing: 0.2px !important;
   text-shadow: 0 1px 2px rgba(0,0,0,0.9) !important;
 }
+/* === BOOST KETAJAMAN KOTAK ATAS (RIWAYAT, TIMER, REKAP) 720x1280 === */
+body.overlay-mode .ov-winners,
+body.overlay-mode .main-grid,
+body.overlay-mode .recap-box {
+  background: rgba(0, 0, 0, 0.85) !important;
+  border-width: 2px !important;
+}
+body.overlay-mode .ov-win-title,
+body.overlay-mode .recap-hd,
+body.overlay-mode .main-grid .title-sm {
+  font-size: 14px !important;
+  font-weight: 900 !important;
+  letter-spacing: 0.7px !important;
+}
+body.overlay-mode .ov-win-item,
+body.overlay-mode .recap-box .row,
+body.overlay-mode .ov-winners > div:not(.ov-win-title) {
+  font-size: 14px !important;
+  font-weight: 800 !important;
+  line-height: 1.4 !important;
+  letter-spacing: 0.4px !important;
+}
+body.overlay-mode .main-grid .obnb-txt {
+  font-size: 16px !important;
+  font-weight: 900 !important;
+  letter-spacing: 0.5px !important;
+}
+body.overlay-mode .badge-row {
+  font-size: 13.5px !important;
+  font-weight: 900 !important;
+  letter-spacing: 0.4px !important;
+}
+body.overlay-mode .timer-val,
+body.overlay-mode #ovTimer {
+  font-weight: 900 !important;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.95) !important;
+}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;700;800;900&display=swap" rel="stylesheet">
@@ -2287,6 +2324,43 @@ body.overlay-mode .ov-chat {
   letter-spacing: 0.2px !important;
   text-shadow: 0 1px 2px rgba(0,0,0,0.9) !important;
 }
+/* === BOOST KETAJAMAN KOTAK ATAS (RIWAYAT, TIMER, REKAP) 720x1280 === */
+body.overlay-mode .ov-winners,
+body.overlay-mode .main-grid,
+body.overlay-mode .recap-box {
+  background: rgba(0, 0, 0, 0.85) !important;
+  border-width: 2px !important;
+}
+body.overlay-mode .ov-win-title,
+body.overlay-mode .recap-hd,
+body.overlay-mode .main-grid .title-sm {
+  font-size: 14px !important;
+  font-weight: 900 !important;
+  letter-spacing: 0.7px !important;
+}
+body.overlay-mode .ov-win-item,
+body.overlay-mode .recap-box .row,
+body.overlay-mode .ov-winners > div:not(.ov-win-title) {
+  font-size: 14px !important;
+  font-weight: 800 !important;
+  line-height: 1.4 !important;
+  letter-spacing: 0.4px !important;
+}
+body.overlay-mode .main-grid .obnb-txt {
+  font-size: 16px !important;
+  font-weight: 900 !important;
+  letter-spacing: 0.5px !important;
+}
+body.overlay-mode .badge-row {
+  font-size: 13.5px !important;
+  font-weight: 900 !important;
+  letter-spacing: 0.4px !important;
+}
+body.overlay-mode .timer-val,
+body.overlay-mode #ovTimer {
+  font-weight: 900 !important;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.95) !important;
+}
 </style>
 <script>
 (function() {
@@ -2423,4 +2497,5 @@ const PORT = process.env.SERVER_PORT || process.env.PORT || 3000;
 server.listen(PORT, '0.0.0.0', () => {
   console.log('SERVER LELANG AKTIF: http://localhost:' + PORT);
 });
+
 
