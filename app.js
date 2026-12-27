@@ -1,4 +1,4 @@
-const express = require('express');
+﻿const express = require('express');
 const http = require('http');
 const { Server } = require('socket.io');
 const { TikTokLiveConnection, SignConfig } = require('tiktok-live-connector');
@@ -1447,6 +1447,54 @@ body.overlay-mode .ov-marker {
   font-weight: 800 !important;
   text-shadow: 0 1px 2px #000, 1px 1px 0 #000, -1px -1px 0 #000 !important;
 }
+/* === OPTIMASI KETAJAMAN TEKS OVERLAY 720x1280 === */
+body.overlay-mode {
+  -webkit-font-smoothing: antialiased !important;
+  -moz-osx-font-smoothing: grayscale !important;
+  text-rendering: geometricPrecision !important;
+}
+body.overlay-mode .ov-winners,
+body.overlay-mode .main-grid,
+body.overlay-mode .recap-box {
+  background: rgba(0, 0, 0, 0.72) !important;
+  border-width: 1.5px !important;
+}
+body.overlay-mode .ov-win-title,
+body.overlay-mode .recap-hd,
+body.overlay-mode .main-grid .title-sm {
+  font-size: 12.5px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.6px !important;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.9) !important;
+}
+body.overlay-mode .ov-win-item,
+body.overlay-mode .recap-box .row,
+body.overlay-mode .ov-winners > div:not(.ov-win-title) {
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+  line-height: 1.35 !important;
+  letter-spacing: 0.3px !important;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.9) !important;
+}
+body.overlay-mode .main-grid .obnb-txt {
+  font-size: 14px !important;
+  font-weight: 900 !important;
+  letter-spacing: 0.4px !important;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.9) !important;
+}
+body.overlay-mode .badge-row {
+  font-size: 12px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.3px !important;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.9) !important;
+}
+body.overlay-mode #ovChat,
+body.overlay-mode .ov-chat {
+  font-size: 12.5px !important;
+  line-height: 1.35 !important;
+  letter-spacing: 0.2px !important;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.9) !important;
+}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;700;800;900&display=swap" rel="stylesheet">
@@ -2191,6 +2239,54 @@ body.overlay-mode #ovCenterLastBid {
     1.5px -1.5px 0 #000,
     -1.5px 1.5px 0 #000 !important;
 }
+/* === OPTIMASI KETAJAMAN TEKS OVERLAY 720x1280 === */
+body.overlay-mode {
+  -webkit-font-smoothing: antialiased !important;
+  -moz-osx-font-smoothing: grayscale !important;
+  text-rendering: geometricPrecision !important;
+}
+body.overlay-mode .ov-winners,
+body.overlay-mode .main-grid,
+body.overlay-mode .recap-box {
+  background: rgba(0, 0, 0, 0.72) !important;
+  border-width: 1.5px !important;
+}
+body.overlay-mode .ov-win-title,
+body.overlay-mode .recap-hd,
+body.overlay-mode .main-grid .title-sm {
+  font-size: 12.5px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.6px !important;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.9) !important;
+}
+body.overlay-mode .ov-win-item,
+body.overlay-mode .recap-box .row,
+body.overlay-mode .ov-winners > div:not(.ov-win-title) {
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+  line-height: 1.35 !important;
+  letter-spacing: 0.3px !important;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.9) !important;
+}
+body.overlay-mode .main-grid .obnb-txt {
+  font-size: 14px !important;
+  font-weight: 900 !important;
+  letter-spacing: 0.4px !important;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.9) !important;
+}
+body.overlay-mode .badge-row {
+  font-size: 12px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.3px !important;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.9) !important;
+}
+body.overlay-mode #ovChat,
+body.overlay-mode .ov-chat {
+  font-size: 12.5px !important;
+  line-height: 1.35 !important;
+  letter-spacing: 0.2px !important;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.9) !important;
+}
 </style>
 <script>
 (function() {
@@ -2327,3 +2423,4 @@ const PORT = process.env.SERVER_PORT || process.env.PORT || 3000;
 server.listen(PORT, '0.0.0.0', () => {
   console.log('SERVER LELANG AKTIF: http://localhost:' + PORT);
 });
+
