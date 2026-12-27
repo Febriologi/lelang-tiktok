@@ -1691,6 +1691,39 @@ body.overlay-mode .main-grid .obnb-txt {
   line-height: 1.25 !important;
   margin: 2px 0 !important;
 }
+/* === FIX TOTAL: JUDUL LELANG BRUTAL & OB/NB TIDAK TERPOTONG === */
+body.overlay-mode .main-grid {
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: flex-start !important;
+  align-items: center !important;
+  height: auto !important;
+  min-height: 132px !important;
+  padding: 12px 8px 10px 8px !important;
+  box-sizing: border-box !important;
+  overflow: visible !important;
+  gap: 2px !important;
+}
+body.overlay-mode .main-grid .title-sm {
+  font-size: 12px !important;
+  line-height: 1.25 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  display: block !important;
+}
+body.overlay-mode .main-grid .obnb-txt {
+  font-size: 13px !important;
+  line-height: 1.25 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  display: block !important;
+}
+body.overlay-mode .main-grid .timer-val,
+body.overlay-mode .main-grid #ovTimer {
+  font-size: 38px !important;
+  line-height: 1.05 !important;
+  margin: 2px 0 !important;
+}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;700;800;900&display=swap" rel="stylesheet">
@@ -2679,6 +2712,39 @@ body.overlay-mode .main-grid .obnb-txt {
   line-height: 1.25 !important;
   margin: 2px 0 !important;
 }
+/* === FIX TOTAL: JUDUL LELANG BRUTAL & OB/NB TIDAK TERPOTONG === */
+body.overlay-mode .main-grid {
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: flex-start !important;
+  align-items: center !important;
+  height: auto !important;
+  min-height: 132px !important;
+  padding: 12px 8px 10px 8px !important;
+  box-sizing: border-box !important;
+  overflow: visible !important;
+  gap: 2px !important;
+}
+body.overlay-mode .main-grid .title-sm {
+  font-size: 12px !important;
+  line-height: 1.25 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  display: block !important;
+}
+body.overlay-mode .main-grid .obnb-txt {
+  font-size: 13px !important;
+  line-height: 1.25 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  display: block !important;
+}
+body.overlay-mode .main-grid .timer-val,
+body.overlay-mode .main-grid #ovTimer {
+  font-size: 38px !important;
+  line-height: 1.05 !important;
+  margin: 2px 0 !important;
+}
 </style>
 <script>
 (function() {
@@ -2815,6 +2881,7 @@ const PORT = process.env.SERVER_PORT || process.env.PORT || 3000;
 server.listen(PORT, '0.0.0.0', () => {
   console.log('SERVER LELANG AKTIF: http://localhost:' + PORT);
 });
+
 
 
 
