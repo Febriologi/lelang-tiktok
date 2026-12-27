@@ -1818,6 +1818,86 @@ body.overlay-mode .main-grid .obnb-txt {
   font-weight: 800 !important;
   text-shadow: none !important;
 }
+/* === TEMA SOLID PREMIUM & INTERAKTIF (RIWAYAT, TIMER, REKAP) === */
+body.overlay-mode .ov-winners,
+body.overlay-mode .main-grid,
+body.overlay-mode .recap-box {
+  background: linear-gradient(180deg, #0d1b2a 0%, #070f1a 100%) !important;
+  opacity: 1 !important;
+  border: 2px solid #2dd4bf !important;
+  border-radius: 12px !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease !important;
+}
+
+/* Header Solid Kontras Tinggi */
+body.overlay-mode .ov-win-title,
+body.overlay-mode .recap-hd {
+  background: #132a3e !important;
+  color: #fde047 !important;
+  font-size: 12px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.6px !important;
+  padding: 5px 8px !important;
+  margin: -6px -6px 6px -6px !important;
+  border-radius: 10px 10px 0 0 !important;
+  border-bottom: 1.5px solid rgba(45, 212, 191, 0.5) !important;
+  text-shadow: none !important;
+}
+
+/* Teks Isi Tajam di Atas Latar Solid */
+body.overlay-mode .ov-win-item,
+body.overlay-mode .recap-box .row,
+body.overlay-mode .ov-winners > div:not(.ov-win-title) {
+  color: #f8fafc !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  line-height: 1.4 !important;
+  text-shadow: none !important;
+  padding: 2px 4px !important;
+  border-radius: 4px !important;
+}
+
+/* Aksen Baris Interaktif / Zebra Halus */
+body.overlay-mode .recap-box .row:nth-child(even) {
+  background: rgba(255, 255, 255, 0.04) !important;
+}
+
+/* Kotak Timer Tengah: Judul, OB/NB & Angka Menonjol */
+body.overlay-mode .main-grid {
+  border-color: #38bdf8 !important;
+  box-shadow: 0 0 16px rgba(56, 189, 248, 0.25), 0 6px 18px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
+}
+body.overlay-mode .main-grid .title-sm {
+  color: #5eead4 !important;
+  font-size: 12px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.7px !important;
+  text-shadow: none !important;
+}
+body.overlay-mode .main-grid .obnb-txt {
+  color: #fde047 !important;
+  font-size: 13px !important;
+  font-weight: 900 !important;
+  letter-spacing: 0.4px !important;
+  text-shadow: none !important;
+}
+body.overlay-mode .main-grid .timer-val,
+body.overlay-mode .main-grid #ovTimer {
+  color: #ffffff !important;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.8) !important;
+  transition: transform 0.15s ease, color 0.15s ease !important;
+}
+
+/* Kotak Chat Kanan Bawah: Tetap Transparan & Serasi */
+body.overlay-mode #ovChat,
+body.overlay-mode .ov-chat {
+  background: rgba(9, 18, 29, 0.55) !important;
+  border: 1.5px solid rgba(45, 212, 191, 0.55) !important;
+  border-radius: 10px !important;
+  padding: 6px 8px !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35) !important;
+}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;700;800;900&display=swap" rel="stylesheet">
@@ -2933,6 +3013,86 @@ body.overlay-mode .main-grid .obnb-txt {
   font-weight: 800 !important;
   text-shadow: none !important;
 }
+/* === TEMA SOLID PREMIUM & INTERAKTIF (RIWAYAT, TIMER, REKAP) === */
+body.overlay-mode .ov-winners,
+body.overlay-mode .main-grid,
+body.overlay-mode .recap-box {
+  background: linear-gradient(180deg, #0d1b2a 0%, #070f1a 100%) !important;
+  opacity: 1 !important;
+  border: 2px solid #2dd4bf !important;
+  border-radius: 12px !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease !important;
+}
+
+/* Header Solid Kontras Tinggi */
+body.overlay-mode .ov-win-title,
+body.overlay-mode .recap-hd {
+  background: #132a3e !important;
+  color: #fde047 !important;
+  font-size: 12px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.6px !important;
+  padding: 5px 8px !important;
+  margin: -6px -6px 6px -6px !important;
+  border-radius: 10px 10px 0 0 !important;
+  border-bottom: 1.5px solid rgba(45, 212, 191, 0.5) !important;
+  text-shadow: none !important;
+}
+
+/* Teks Isi Tajam di Atas Latar Solid */
+body.overlay-mode .ov-win-item,
+body.overlay-mode .recap-box .row,
+body.overlay-mode .ov-winners > div:not(.ov-win-title) {
+  color: #f8fafc !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  line-height: 1.4 !important;
+  text-shadow: none !important;
+  padding: 2px 4px !important;
+  border-radius: 4px !important;
+}
+
+/* Aksen Baris Interaktif / Zebra Halus */
+body.overlay-mode .recap-box .row:nth-child(even) {
+  background: rgba(255, 255, 255, 0.04) !important;
+}
+
+/* Kotak Timer Tengah: Judul, OB/NB & Angka Menonjol */
+body.overlay-mode .main-grid {
+  border-color: #38bdf8 !important;
+  box-shadow: 0 0 16px rgba(56, 189, 248, 0.25), 0 6px 18px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
+}
+body.overlay-mode .main-grid .title-sm {
+  color: #5eead4 !important;
+  font-size: 12px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.7px !important;
+  text-shadow: none !important;
+}
+body.overlay-mode .main-grid .obnb-txt {
+  color: #fde047 !important;
+  font-size: 13px !important;
+  font-weight: 900 !important;
+  letter-spacing: 0.4px !important;
+  text-shadow: none !important;
+}
+body.overlay-mode .main-grid .timer-val,
+body.overlay-mode .main-grid #ovTimer {
+  color: #ffffff !important;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.8) !important;
+  transition: transform 0.15s ease, color 0.15s ease !important;
+}
+
+/* Kotak Chat Kanan Bawah: Tetap Transparan & Serasi */
+body.overlay-mode #ovChat,
+body.overlay-mode .ov-chat {
+  background: rgba(9, 18, 29, 0.55) !important;
+  border: 1.5px solid rgba(45, 212, 191, 0.55) !important;
+  border-radius: 10px !important;
+  padding: 6px 8px !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35) !important;
+}
 </style>
 <script>
 (function() {
@@ -3069,6 +3229,7 @@ const PORT = process.env.SERVER_PORT || process.env.PORT || 3000;
 server.listen(PORT, '0.0.0.0', () => {
   console.log('SERVER LELANG AKTIF: http://localhost:' + PORT);
 });
+
 
 
 
