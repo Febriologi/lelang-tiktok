@@ -1898,6 +1898,44 @@ body.overlay-mode .ov-chat {
   padding: 6px 8px !important;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35) !important;
 }
+/* === HAPUS BACKGROUND JUDUL & BERSIHKAN RENDER TEKS 720x1280 === */
+body.overlay-mode,
+body.overlay-mode * {
+  -webkit-font-smoothing: antialiased !important;
+  -moz-osx-font-smoothing: grayscale !important;
+  text-rendering: auto !important;
+}
+body.overlay-mode .ov-win-title,
+body.overlay-mode .recap-hd {
+  background: transparent !important;
+  margin: 0 0 4px 0 !important;
+  padding: 0 0 4px 0 !important;
+  border-radius: 0 !important;
+  border-bottom: 1px solid rgba(45, 212, 191, 0.35) !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+  font-weight: 700 !important;
+}
+body.overlay-mode .ov-win-item,
+body.overlay-mode .recap-box .row,
+body.overlay-mode .ov-winners > div:not(.ov-win-title) {
+  background: transparent !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+  font-weight: 600 !important;
+}
+body.overlay-mode .ov-winners,
+body.overlay-mode .main-grid,
+body.overlay-mode .recap-box {
+  box-shadow: none !important;
+}
+body.overlay-mode #ovChat,
+body.overlay-mode .ov-chat {
+  background: rgba(9, 18, 29, 0.45) !important;
+  border: 1px solid rgba(45, 212, 191, 0.35) !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;700;800;900&display=swap" rel="stylesheet">
@@ -3093,6 +3131,44 @@ body.overlay-mode .ov-chat {
   padding: 6px 8px !important;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35) !important;
 }
+/* === HAPUS BACKGROUND JUDUL & BERSIHKAN RENDER TEKS 720x1280 === */
+body.overlay-mode,
+body.overlay-mode * {
+  -webkit-font-smoothing: antialiased !important;
+  -moz-osx-font-smoothing: grayscale !important;
+  text-rendering: auto !important;
+}
+body.overlay-mode .ov-win-title,
+body.overlay-mode .recap-hd {
+  background: transparent !important;
+  margin: 0 0 4px 0 !important;
+  padding: 0 0 4px 0 !important;
+  border-radius: 0 !important;
+  border-bottom: 1px solid rgba(45, 212, 191, 0.35) !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+  font-weight: 700 !important;
+}
+body.overlay-mode .ov-win-item,
+body.overlay-mode .recap-box .row,
+body.overlay-mode .ov-winners > div:not(.ov-win-title) {
+  background: transparent !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+  font-weight: 600 !important;
+}
+body.overlay-mode .ov-winners,
+body.overlay-mode .main-grid,
+body.overlay-mode .recap-box {
+  box-shadow: none !important;
+}
+body.overlay-mode #ovChat,
+body.overlay-mode .ov-chat {
+  background: rgba(9, 18, 29, 0.45) !important;
+  border: 1px solid rgba(45, 212, 191, 0.35) !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
 </style>
 <script>
 (function() {
@@ -3229,6 +3305,7 @@ const PORT = process.env.SERVER_PORT || process.env.PORT || 3000;
 server.listen(PORT, '0.0.0.0', () => {
   console.log('SERVER LELANG AKTIF: http://localhost:' + PORT);
 });
+
 
 
 
