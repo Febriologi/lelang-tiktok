@@ -1669,6 +1669,28 @@ body.overlay-mode .badge-row {
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95) !important;
   z-index: 10 !important;
 }
+/* === SEMBUNYIKAN BADGE SIAP/JEDA & NO BID NO SNIPER + RAPIKAN KOTAK TIMER === */
+body.overlay-mode .badge-row {
+  display: none !important;
+}
+body.overlay-mode .main-grid {
+  padding: 12px 8px !important;
+  justify-content: center !important;
+  align-items: center !important;
+  min-height: 112px !important;
+  height: auto !important;
+  overflow: visible !important;
+}
+body.overlay-mode .main-grid .title-sm {
+  font-size: 12.5px !important;
+  line-height: 1.25 !important;
+  margin: 0 !important;
+}
+body.overlay-mode .main-grid .obnb-txt {
+  font-size: 13.5px !important;
+  line-height: 1.25 !important;
+  margin: 2px 0 !important;
+}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;700;800;900&display=swap" rel="stylesheet">
@@ -2635,6 +2657,28 @@ body.overlay-mode .badge-row {
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95) !important;
   z-index: 10 !important;
 }
+/* === SEMBUNYIKAN BADGE SIAP/JEDA & NO BID NO SNIPER + RAPIKAN KOTAK TIMER === */
+body.overlay-mode .badge-row {
+  display: none !important;
+}
+body.overlay-mode .main-grid {
+  padding: 12px 8px !important;
+  justify-content: center !important;
+  align-items: center !important;
+  min-height: 112px !important;
+  height: auto !important;
+  overflow: visible !important;
+}
+body.overlay-mode .main-grid .title-sm {
+  font-size: 12.5px !important;
+  line-height: 1.25 !important;
+  margin: 0 !important;
+}
+body.overlay-mode .main-grid .obnb-txt {
+  font-size: 13.5px !important;
+  line-height: 1.25 !important;
+  margin: 2px 0 !important;
+}
 </style>
 <script>
 (function() {
@@ -2771,6 +2815,7 @@ const PORT = process.env.SERVER_PORT || process.env.PORT || 3000;
 server.listen(PORT, '0.0.0.0', () => {
   console.log('SERVER LELANG AKTIF: http://localhost:' + PORT);
 });
+
 
 
 
