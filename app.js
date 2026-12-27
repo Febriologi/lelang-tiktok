@@ -1407,6 +1407,46 @@ body.overlay-mode .ov-chat {
   text-align: right !important;
   align-items: flex-end !important;
 }
+
+/* === PERJELAS TEKS & KONTRAS OVERLAY (UKURAN & POSISI TETAP) === */
+body.overlay-mode .ov-winners,
+body.overlay-mode .main-grid,
+body.overlay-mode .recap-box {
+  background: rgba(0, 0, 0, 0.62) !important;
+  backdrop-filter: blur(2px) !important;
+  border-width: 1.5px !important;
+}
+body.overlay-mode .ov-win-title,
+body.overlay-mode .recap-hd,
+body.overlay-mode .main-grid .title-sm {
+  font-size: 11px !important;
+  font-weight: 900 !important;
+  letter-spacing: 0.4px !important;
+  text-shadow: 0 1px 2px #000, 1px 1px 0 #000, -1px -1px 0 #000 !important;
+}
+body.overlay-mode .ov-win-item,
+body.overlay-mode .recap-box .row,
+body.overlay-mode .ov-winners > div:not(.ov-win-title) {
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  line-height: 1.3 !important;
+  text-shadow: 0 1px 2px #000, 1px 1px 0 #000, -1px -1px 0 #000 !important;
+}
+body.overlay-mode .main-grid .obnb-txt {
+  font-size: 12.5px !important;
+  font-weight: 900 !important;
+  text-shadow: 0 1px 2px #000, 1px 1px 0 #000 !important;
+}
+body.overlay-mode .badge-row {
+  font-size: 10.5px !important;
+  font-weight: 900 !important;
+  text-shadow: 0 1px 3px #000, 1px 1px 0 #000, -1px -1px 0 #000 !important;
+}
+body.overlay-mode .ov-marker {
+  font-size: 10.5px !important;
+  font-weight: 800 !important;
+  text-shadow: 0 1px 2px #000, 1px 1px 0 #000, -1px -1px 0 #000 !important;
+}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;700;800;900&display=swap" rel="stylesheet">
