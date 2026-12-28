@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laporan Supplier - Kirana Molly</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; padding: 16px; background: #070f1a; color: #f1f5f9; }
+    .container { max-width: 900px; margin: 0 auto; }
+    h1 { font-size: 20px; margin: 0 0 12px; color: #38bdf8; }
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; background: #0d1b2a; padding: 14px; border-radius: 10px; margin-bottom: 14px; }
+    .control-group { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 130px; }
+    label { font-size: 12px; color: #94a3b8; }
+    select, input { padding: 8px 10px; border-radius: 6px; border: 1px solid #334155; background: #1e293b; color: #fff; font-size: 14px; }
+    .summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .card { background: #0d1b2a; padding: 12px 14px; border-radius: 10px; border-left: 4px solid #38bdf8; }
+    .card.komisi { border-left-color: #f59e0b; }
+    .card.bersih { border-left-color: #10b981; }
+    .card .lbl { font-size: 12px; color: #94a3b8; }
+    .card .val { font-size: 18px; font-weight: 700; margin-top: 4px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+    button { padding: 10px 14px; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 13px; }
+    .btn-wa { background: #16a34a; color: #fff; }
+    .btn-pdf { background: #2563eb; color: #fff; }
+    .btn-reload { background: #334155; color: #fff; }
+    table { width: 100%; border-collapse: collapse; background: #0d1b2a; border-radius: 10px; overflow: hidden; }
+    th, td { padding: 10px; text-align: left; border-bottom: 1px solid #1e293b; font-size: 13px; }
+    th { background: #13253a; color: #94a3b8; }
+    .status-select { padding: 4px 6px; font-size: 12px; }
+    .row-cancel td { opacity: 0.45; text-decoration: line-through; }
+    @media print {
+      body { background: #fff; color: #000; padding: 0; }
+      .actions, .btn-reload { display: none !important; }
+      .controls, .card, table { background: #fff; border: 1px solid #ccc; color: #000; }
+      th { background: #f1f5f9; color: #000; }
+      select, input { border: none; background: transparent; color: #000; padding: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Laporan Lelang & Komisi Supplier ? Kirana Molly</h1>
+
+    <div class="controls">
+      <div class="control-group">
+        <label>Filter Supplier</label>
+        <select id="filterSupplier"></select>
+      </div>
+      <div class="control-group">
+        <label>Filter Status</label>
+        <select id="filterStatus">
+          <option value="ALL">Semua Status</option>
+          <option value="Lunas">Lunas</option>
+          <option value="Pending">Pending</option>
+          <option value="Cancel">Cancel</option>
+        </select>
+      </div>
+      <div class="control-group">
+        <label>Potongan Komisi (%)</label>
+        <input type="number" id="komisiPct" value="10" min="0" max="100" step="1" />
+      </div>
+    </div>
+
+    <div class="summary">
+      <div class="card">
+        <div class="lbl">Omzet (Selain Cancel)</div>
+        <div class="val" id="sumOmzet">Rp0</div>
+      </div>
+      <div class="card komisi">
+        <div class="lbl">Potongan Komisi (<span id="lblPct">10</span>%)</div>
+        <div class="val" id="sumKomisi">Rp0</div>
+      </div>
+      <div class="card bersih">
+        <div class="lbl">Bersih Diterima Supplier</div>
+        <div class="val" id="sumBersih">Rp0</div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn-wa" onclick="salinWA()">Salin Laporan WA</button>
+      <button class="btn-pdf" onclick="window.print()">Cetak / Simpan PDF</button>
+      <button class="btn-reload" onclick="muatData()">Refresh Data</button>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Lot</th>
+          <th>Supplier</th>
+          <th>Pemenang</th>
+          <th>Harga</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+
+  <script>
+    let allData = [];
+
+    function rupiah(n) {
+      return 'Rp' + Number(n || 0).toLocaleString('id-ID');
+    }
+
+    // Ambil kode supplier dari field supplier atau dari akhir nama lot (contoh: Lot-1-B -> B)
+    function getSupplier(item) {
+      if (item.supplier) return String(item.supplier).toUpperCase();
+      const m = String(item.lot || '').match(/-([A-Za-z0-9]+)$/);
+      return m ? m[1].toUpperCase() : 'UMUM';
+    }
+
+    async function muatData() {
+      const res = await fetch('/api/rekap');
+      const json = await res.json();
+      allData = Array.isArray(json) ? json : [];
+      isiDropdownSupplier();
+      render();
+    }
+
+    function isiDropdownSupplier() {
+      const sel = document.getElementById('filterSupplier');
+      const prev = sel.value || 'ALL';
+      const unik = [...new Set(allData.map(getSupplier))].sort();
+      sel.innerHTML = '<option value="ALL">Semua Supplier</option>' +
+        unik.map(s => '<option value="' + s + '">' + s + '</option>').join('');
+      if ([...sel.options].some(o => o.value === prev)) sel.value = prev;
+    }
+
+    async function ubahStatus(idxAsli, statusBaru) {
+      allData[idxAsli].status = statusBaru;
+      await fetch('/api/rekap/update', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ index: idxAsli, status: statusBaru })
+      });
+      render();
+    }
+
+    function getFiltered() {
+      const sup = document.getElementById('filterSupplier').value;
+      const st = document.getElementById('filterStatus').value;
+      return allData
+        .map((item, idx) => ({ item, idx, sup: getSupplier(item), status: item.status || 'Pending' }))
+        .filter(r => (sup === 'ALL' || r.sup === sup) && (st === 'ALL' || r.status === st));
+    }
+
+    function render() {
+      const rows = getFiltered();
+      const pct = Math.max(0, Math.min(100, Number(document.getElementById('komisiPct').value || 0)));
+      document.getElementById('lblPct').textContent = pct;
+
+      let omzet = 0;
+      const tbody = document.getElementById('tbody');
+      tbody.innerHTML = rows.map((r, i) => {
+        const harga = Number(r.item.harga || 0);
+        if (r.status !== 'Cancel') omzet += harga;
+        const cls = r.status === 'Cancel' ? 'row-cancel' : '';
+        return '<tr class="' + cls + '">' +
+          '<td>' + (i + 1) + '</td>' +
+          '<td>' + (r.item.lot || '-') + '</td>' +
+          '<td>' + r.sup + '</td>' +
+          '<td>' + (r.item.user || '-') + '</td>' +
+          '<td>' + rupiah(harga) + '</td>' +
+          '<td><select class="status-select" onchange="ubahStatus(' + r.idx + ', this.value)">' +
+            ['Pending', 'Lunas', 'Cancel'].map(s =>
+              '<option value="' + s + '"' + (r.status === s ? ' selected' : '') + '>' + s + '</option>'
+            ).join('') +
+          '</select></td>' +
+        '</tr>';
+      }).join('') || '<tr><td colspan="6" style="text-align:center;color:#94a3b8;">Belum ada data.</td></tr>';
+
+      const komisi = Math.round(omzet * (pct / 100));
+      const bersih = omzet - komisi;
+      document.getElementById('sumOmzet').textContent = rupiah(omzet);
+      document.getElementById('sumKomisi').textContent = rupiah(komisi);
+      document.getElementById('sumBersih').textContent = rupiah(bersih);
+    }
+
+    function salinWA() {
+      const rows = getFiltered().filter(r => r.status !== 'Cancel');
+      const sup = document.getElementById('filterSupplier').value;
+      const pct = Number(document.getElementById('komisiPct').value || 0);
+      let omzet = 0;
+      const detail = rows.map((r, i) => {
+        const h = Number(r.item.harga || 0);
+        omzet += h;
+        return (i + 1) + '. ' + (r.item.lot || 'Lot') + ' (' + (r.item.user || '-') + ') - ' + rupiah(h) + ' [' + r.status + ']';
+      }).join('\n');
+
+      const komisi = Math.round(omzet * (pct / 100));
+      const bersih = omzet - komisi;
+      const tgl = new Date().toLocaleDateString('id-ID');
+
+      const teks =
+'*LAPORAN LELANG KIRANA MOLLY*\n' +
+'Tanggal: ' + tgl + '\n' +
+'Supplier: ' + sup + '\n\n' +
+detail + '\n\n' +
+'Total Omzet: ' + rupiah(omzet) + '\n' +
+'Potongan Komisi (' + pct + '%): -' + rupiah(komisi) + '\n' +
+'*Bersih Diterima: ' + rupiah(bersih) + '*';
+
+      navigator.clipboard.writeText(teks).then(() => alert('Laporan WA berhasil disalin!'));
+    }
+
+    document.getElementById('filterSupplier').addEventListener('change', render);
+    document.getElementById('filterStatus').addEventListener('change', render);
+    document.getElementById('komisiPct').addEventListener('input', render);
+
+    muatData();
+  </script>
+</body>
+</html>

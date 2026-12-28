@@ -3448,6 +3448,41 @@ body.overlay-mode .ov-chat {
 });
 
 const PORT = process.env.SERVER_PORT || process.env.PORT || 3000;
+
+// === API & HALAMAN LAPORAN SUPPLIER ===
+app.get('/laporan', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'laporan.html'));
+});
+
+app.get('/api/rekap', (req, res) => {
+  const fileRekap = path.join(__dirname, 'rekap.json');
+  if (!fs.existsSync(fileRekap)) return res.json([]);
+  try {
+    res.json(JSON.parse(fs.readFileSync(fileRekap, 'utf8')));
+  } catch (e) {
+    res.json([]);
+  }
+});
+
+app.post('/api/rekap/update', (req, res) => {
+  const { index, status } = req.body || {};
+  const fileRekap = path.join(__dirname, 'rekap.json');
+  if (!fs.existsSync(fileRekap)) return res.status(404).json({ ok: false });
+  try {
+    const data = JSON.parse(fs.readFileSync(fileRekap, 'utf8'));
+    if (data[index]) {
+      data[index].status = status;
+      const tmp = fileRekap + '.tmp';
+      fs.writeFileSync(tmp, JSON.stringify(data, null, 2), 'utf8');
+      fs.renameSync(tmp, fileRekap);
+      return res.json({ ok: true });
+    }
+    res.status(400).json({ ok: false });
+  } catch (e) {
+    res.status(500).json({ ok: false, error: e.message });
+  }
+});
+
 server.listen(PORT, '0.0.0.0', () => {
   console.log('SERVER LELANG AKTIF: http://localhost:' + PORT);
 });
