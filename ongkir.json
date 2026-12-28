@@ -1,0 +1,570 @@
+{
+  "salatiga": [
+    8000,
+    "1-2 hari"
+  ],
+  "semarang": [
+    10000,
+    "1-2 hari"
+  ],
+  "smg": [
+    10000,
+    "1-2 hari"
+  ],
+  "ungaran": [
+    10000,
+    "1-2 hari"
+  ],
+  "ambarawa": [
+    10000,
+    "1-2 hari"
+  ],
+  "bawen": [
+    10000,
+    "1-2 hari"
+  ],
+  "boyolali": [
+    10000,
+    "1-2 hari"
+  ],
+  "solo": [
+    10000,
+    "1-2 hari"
+  ],
+  "surakarta": [
+    10000,
+    "1-2 hari"
+  ],
+  "sukoharjo": [
+    10000,
+    "1-2 hari"
+  ],
+  "karanganyar": [
+    11000,
+    "1-2 hari"
+  ],
+  "sragen": [
+    11000,
+    "1-2 hari"
+  ],
+  "wonogiri": [
+    12000,
+    "2-3 hari"
+  ],
+  "klaten": [
+    11000,
+    "1-2 hari"
+  ],
+  "magelang": [
+    10000,
+    "1-2 hari"
+  ],
+  "muntilan": [
+    10000,
+    "1-2 hari"
+  ],
+  "temanggung": [
+    11000,
+    "1-2 hari"
+  ],
+  "wonosobo": [
+    13000,
+    "2-3 hari"
+  ],
+  "purworejo": [
+    12000,
+    "2-3 hari"
+  ],
+  "kebumen": [
+    13000,
+    "2-3 hari"
+  ],
+  "banjarnegara": [
+    14000,
+    "2-3 hari"
+  ],
+  "purbalingga": [
+    14000,
+    "2-3 hari"
+  ],
+  "purwokerto": [
+    15000,
+    "2-3 hari"
+  ],
+  "banyumas": [
+    15000,
+    "2-3 hari"
+  ],
+  "cilacap": [
+    15000,
+    "2-3 hari"
+  ],
+  "demak": [
+    11000,
+    "1-2 hari"
+  ],
+  "kendal": [
+    11000,
+    "1-2 hari"
+  ],
+  "kudus": [
+    12000,
+    "1-2 hari"
+  ],
+  "jepara": [
+    13000,
+    "2-3 hari"
+  ],
+  "pati": [
+    13000,
+    "2-3 hari"
+  ],
+  "rembang": [
+    14000,
+    "2-3 hari"
+  ],
+  "blora": [
+    14000,
+    "2-3 hari"
+  ],
+  "grobogan": [
+    12000,
+    "2-3 hari"
+  ],
+  "purwodadi": [
+    12000,
+    "2-3 hari"
+  ],
+  "batang": [
+    12000,
+    "2-3 hari"
+  ],
+  "pekalongan": [
+    13000,
+    "2-3 hari"
+  ],
+  "pemalang": [
+    14000,
+    "2-3 hari"
+  ],
+  "tegal": [
+    15000,
+    "2-3 hari"
+  ],
+  "brebes": [
+    15000,
+    "2-3 hari"
+  ],
+  "yogyakarta": [
+    12000,
+    "1-2 hari"
+  ],
+  "jogja": [
+    12000,
+    "1-2 hari"
+  ],
+  "yk": [
+    12000,
+    "1-2 hari"
+  ],
+  "sleman": [
+    12000,
+    "1-2 hari"
+  ],
+  "bantul": [
+    12000,
+    "1-2 hari"
+  ],
+  "kulon progo": [
+    13000,
+    "2-3 hari"
+  ],
+  "gunungkidul": [
+    13000,
+    "2-3 hari"
+  ],
+  "surabaya": [
+    18000,
+    "2-3 hari"
+  ],
+  "sby": [
+    18000,
+    "2-3 hari"
+  ],
+  "sidoarjo": [
+    18000,
+    "2-3 hari"
+  ],
+  "gresik": [
+    18000,
+    "2-3 hari"
+  ],
+  "mojokerto": [
+    18000,
+    "2-3 hari"
+  ],
+  "jombang": [
+    18000,
+    "2-3 hari"
+  ],
+  "nganjuk": [
+    17000,
+    "2-3 hari"
+  ],
+  "madiun": [
+    16000,
+    "2-3 hari"
+  ],
+  "ngawi": [
+    16000,
+    "2-3 hari"
+  ],
+  "magetan": [
+    16000,
+    "2-3 hari"
+  ],
+  "ponorogo": [
+    17000,
+    "2-3 hari"
+  ],
+  "pacitan": [
+    19000,
+    "3-4 hari"
+  ],
+  "kediri": [
+    18000,
+    "2-3 hari"
+  ],
+  "blitar": [
+    19000,
+    "2-3 hari"
+  ],
+  "tulungagung": [
+    19000,
+    "2-3 hari"
+  ],
+  "trenggalek": [
+    19000,
+    "3-4 hari"
+  ],
+  "malang": [
+    20000,
+    "2-3 hari"
+  ],
+  "batu": [
+    20000,
+    "2-3 hari"
+  ],
+  "pasuruan": [
+    19000,
+    "2-3 hari"
+  ],
+  "probolinggo": [
+    20000,
+    "2-3 hari"
+  ],
+  "lumajang": [
+    21000,
+    "3-4 hari"
+  ],
+  "jember": [
+    22000,
+    "3-4 hari"
+  ],
+  "bondowoso": [
+    23000,
+    "3-4 hari"
+  ],
+  "situbondo": [
+    23000,
+    "3-4 hari"
+  ],
+  "banyuwangi": [
+    24000,
+    "3-4 hari"
+  ],
+  "bojonegoro": [
+    17000,
+    "2-3 hari"
+  ],
+  "tuban": [
+    18000,
+    "2-3 hari"
+  ],
+  "lamongan": [
+    18000,
+    "2-3 hari"
+  ],
+  "bangkalan": [
+    20000,
+    "3-4 hari"
+  ],
+  "pamekasan": [
+    22000,
+    "3-4 hari"
+  ],
+  "sampang": [
+    21000,
+    "3-4 hari"
+  ],
+  "sumenep": [
+    24000,
+    "3-5 hari"
+  ],
+  "jakarta pusat": [
+    20000,
+    "2-3 hari"
+  ],
+  "jakarta barat": [
+    20000,
+    "2-3 hari"
+  ],
+  "jakarta timur": [
+    20000,
+    "2-3 hari"
+  ],
+  "jakarta selatan": [
+    20000,
+    "2-3 hari"
+  ],
+  "jakarta utara": [
+    20000,
+    "2-3 hari"
+  ],
+  "jakarta": [
+    20000,
+    "2-3 hari"
+  ],
+  "jkt": [
+    20000,
+    "2-3 hari"
+  ],
+  "tangerang selatan": [
+    20000,
+    "2-3 hari"
+  ],
+  "tangsel": [
+    20000,
+    "2-3 hari"
+  ],
+  "tangerang": [
+    20000,
+    "2-3 hari"
+  ],
+  "bekasi": [
+    20000,
+    "2-3 hari"
+  ],
+  "depok": [
+    20000,
+    "2-3 hari"
+  ],
+  "bogor": [
+    20000,
+    "2-3 hari"
+  ],
+  "serang": [
+    22000,
+    "2-4 hari"
+  ],
+  "cilegon": [
+    22000,
+    "2-4 hari"
+  ],
+  "pandeglang": [
+    24000,
+    "3-4 hari"
+  ],
+  "lebak": [
+    24000,
+    "3-4 hari"
+  ],
+  "bandung": [
+    20000,
+    "2-3 hari"
+  ],
+  "bdg": [
+    20000,
+    "2-3 hari"
+  ],
+  "cimahi": [
+    20000,
+    "2-3 hari"
+  ],
+  "sumedang": [
+    20000,
+    "2-3 hari"
+  ],
+  "garut": [
+    21000,
+    "3-4 hari"
+  ],
+  "tasikmalaya": [
+    21000,
+    "3-4 hari"
+  ],
+  "ciamis": [
+    21000,
+    "3-4 hari"
+  ],
+  "banjar": [
+    21000,
+    "3-4 hari"
+  ],
+  "pangandaran": [
+    23000,
+    "3-4 hari"
+  ],
+  "cirebon": [
+    18000,
+    "2-3 hari"
+  ],
+  "indramayu": [
+    19000,
+    "2-3 hari"
+  ],
+  "majalengka": [
+    19000,
+    "2-3 hari"
+  ],
+  "kuningan": [
+    19000,
+    "2-3 hari"
+  ],
+  "subang": [
+    20000,
+    "2-3 hari"
+  ],
+  "purwakarta": [
+    20000,
+    "2-3 hari"
+  ],
+  "karawang": [
+    20000,
+    "2-3 hari"
+  ],
+  "sukabumi": [
+    21000,
+    "3-4 hari"
+  ],
+  "cianjur": [
+    21000,
+    "3-4 hari"
+  ],
+  "denpasar": [
+    32000,
+    "3-5 hari"
+  ],
+  "bali": [
+    32000,
+    "3-5 hari"
+  ],
+  "badung": [
+    32000,
+    "3-5 hari"
+  ],
+  "gianyar": [
+    34000,
+    "3-5 hari"
+  ],
+  "tabanan": [
+    34000,
+    "3-5 hari"
+  ],
+  "buleleng": [
+    36000,
+    "4-5 hari"
+  ],
+  "mataram": [
+    38000,
+    "4-6 hari"
+  ],
+  "lombok": [
+    38000,
+    "4-6 hari"
+  ],
+  "lampung": [
+    30000,
+    "3-5 hari"
+  ],
+  "bandar lampung": [
+    30000,
+    "3-5 hari"
+  ],
+  "palembang": [
+    35000,
+    "3-5 hari"
+  ],
+  "bengkulu": [
+    38000,
+    "4-6 hari"
+  ],
+  "jambi": [
+    38000,
+    "4-6 hari"
+  ],
+  "pekanbaru": [
+    40000,
+    "4-6 hari"
+  ],
+  "padang": [
+    40000,
+    "4-6 hari"
+  ],
+  "medan": [
+    42000,
+    "4-6 hari"
+  ],
+  "mdn": [
+    42000,
+    "4-6 hari"
+  ],
+  "batam": [
+    45000,
+    "4-7 hari"
+  ],
+  "banda aceh": [
+    50000,
+    "5-7 hari"
+  ],
+  "pontianak": [
+    42000,
+    "4-6 hari"
+  ],
+  "banjarmasin": [
+    42000,
+    "4-6 hari"
+  ],
+  "balikpapan": [
+    45000,
+    "4-6 hari"
+  ],
+  "samarinda": [
+    48000,
+    "4-7 hari"
+  ],
+  "palangkaraya": [
+    45000,
+    "4-6 hari"
+  ],
+  "makassar": [
+    45000,
+    "4-6 hari"
+  ],
+  "mks": [
+    45000,
+    "4-6 hari"
+  ],
+  "manado": [
+    55000,
+    "5-7 hari"
+  ],
+  "palu": [
+    55000,
+    "5-7 hari"
+  ],
+  "kendari": [
+    55000,
+    "5-7 hari"
+  ]
+}

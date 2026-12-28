@@ -51,60 +51,34 @@ function ekstrakAlamat(teks) {
   return match && match[1] ? match[1].split('\n')[0].trim() : '';
 }
 
-async function cekOngkirJnt(tujuanAlamat, beratGram = 1000) {
-  if (!BITESHIP_KEY || !tujuanAlamat) {
-    console.log('[ONGKIR] KEY ADA?:', Boolean(BITESHIP_KEY), 'ALAMAT:', tujuanAlamat);
-    return { ok: false, reason: 'no_key_or_addr' };
-  }
+function cekOngkirJnt(tujuanAlamat) {
+  if (!tujuanAlamat) return { ok: false, reason: 'no_addr' };
+  const fileOngkir = path.join(__dirname, 'ongkir.json');
+  if (!fs.existsSync(fileOngkir)) return { ok: false, reason: 'no_file' };
 
   try {
-    // 1. Cari area_id tujuan
-    const q = encodeURIComponent(tujuanAlamat);
-    const areaRes = await fetch(
-      `https://api.biteship.com/v1/maps/areas?countries=ID&input=${q}&type=single`,
-      { headers: { Authorization: BITESHIP_KEY } }
-    );
-    const areaData = await areaRes.json();
-    console.log('[ONGKIR] Status:', areaRes.status, 'Input:', tujuanAlamat, 'Respon:', JSON.stringify(areaData));
-    const area = areaData?.areas?.[0];
-    if (!area?.id) return { ok: false, reason: 'area_not_found' };
+    const db = JSON.parse(fs.readFileSync(fileOngkir, 'utf8'));
+    const teks = String(tujuanAlamat).toLowerCase();
 
-    // 2. Cek tarif J&T Express dari Sidorejo, Salatiga
-    const rateRes = await fetch('https://api.biteship.com/v1/rates/couriers', {
-      method: 'POST',
-      headers: {
-        Authorization: BITESHIP_KEY,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        origin_postal_code: ORIGIN_POSTAL_CODE,
-        destination_area_id: area.id,
-        couriers: 'jnt',
-        items: [
-          {
-            name: 'Ikan Hias Molly',
-            description: 'Paket lelang Kirana Molly',
-            value: 50000,
-            weight: beratGram,
-            quantity: 1
-          }
-        ]
-      })
-    });
-    const rateData = await rateRes.json();
-    console.log('[ONGKIR] Rate Status:', rateRes.status, 'Respon:', JSON.stringify(rateData));
-    const jnt = rateData?.pricing?.find(p => p.courier_code === 'jnt');
-    if (!jnt) return { ok: false, reason: 'rate_not_found' };
+    // Urutkan dari nama kota terpanjang agar "jakarta selatan" atau "tangerang selatan" cocok duluan
+    const entries = Object.entries(db).sort((a, b) => b[0].length - a[0].length);
 
-    return {
-      ok: true,
-      areaName: area.name,
-      price: Number(jnt.price || 0),
-      service: jnt.courier_service_name || 'EZ',
-      etd: jnt.duration || '-'
-    };
-  } catch (err) {
-    console.error('Error cek ongkir Biteship:', err.message);
+    for (const [kota, val] of entries) {
+      if (teks.includes(kota)) {
+        const tarif = Array.isArray(val) ? Number(val[0]) : Number(val);
+        const etd = Array.isArray(val) ? String(val[1]) : 'Estimasi 2-4 hari';
+        return {
+          ok: true,
+          areaName: kota.replace(/\b\w/g, c => c.toUpperCase()),
+          price: tarif,
+          service: 'EZ',
+          etd
+        };
+      }
+    }
+    return { ok: false, reason: 'area_not_found' };
+  } catch (e) {
+    console.error('[ONGKIR] Error baca ongkir.json:', e.message);
     return { ok: false, reason: 'error' };
   }
 }
