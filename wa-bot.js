@@ -77,16 +77,34 @@ async function cekOngkirJnt(tujuanAlamat, beratGram = 1000) {
 
     const q = encodeURIComponent(tujuanAlamat.trim());
     const destRes = await fetch(
-      `https://rajaongkir.komerce.id/api/v1/destination/domestic-destination?search=${q}&limit=1&offset=0`,
+      `https://rajaongkir.komerce.id/api/v1/destination/domestic-destination?search=${q}&limit=5&offset=0`,
       { headers: { key: RAJAONGKIR_KEY } }
     );
     const destJson = await destRes.json();
-    const dest = destJson?.data?.[0];
+    const list = destJson?.data || [];
 
-    if (!dest?.id) {
+    if (list.length === 0) {
       console.log('[ONGKIR] Tujuan tidak ditemukan:', tujuanAlamat, JSON.stringify(destJson));
       return { ok: false, reason: 'area_not_found' };
     }
+
+    // Jika lebih dari 1 kecamatan/kota berbeda, kembalikan daftar pilihan
+    if (list.length > 1) {
+      const opsiUnik = [];
+      const seen = new Set();
+      for (const item of list) {
+        const key = (item.district_name || '') + '|' + (item.city_name || '');
+        if (!seen.has(key)) {
+          seen.add(key);
+          opsiUnik.push(item.label || `${item.district_name}, ${item.city_name}`);
+        }
+      }
+      if (opsiUnik.length > 1) {
+        return { ok: false, reason: 'ambiguous', options: opsiUnik.slice(0, 5) };
+      }
+    }
+
+    const dest = list[0];
 
     const body = new URLSearchParams({
       origin: String(originId),
@@ -267,6 +285,11 @@ Tarif: *Rp${ongkir.price.toLocaleString('id-ID')}*
 Estimasi: ${ongkir.etd}
 
 _Catatan: Tarif dihitung per 1 kg._`
+          });
+        } else if (ongkir.reason === 'ambiguous') {
+          const daftar = ongkir.options.map((o, i) => `${i + 1}. ${o}`).join('\n');
+          await sock.sendMessage(pengirim, {
+            text: `Ada beberapa lokasi bernama *${kecamatan}*:\n\n${daftar}\n\nKetik lebih lengkap dengan nama kotanya ya Kak. Contoh: *ONGKIR ${kecamatan} <nama kota>*`
           });
         } else if (ongkir.reason === 'no_key_or_addr') {
           await sock.sendMessage(pengirim, {
