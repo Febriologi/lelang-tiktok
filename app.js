@@ -3297,6 +3297,46 @@ body.overlay-mode .ov-chat {
   }
 })();
 </script>
+<script>
+// === PRELOAD & UNLOCK AUDIO UNTUK iOS / PRISM LIVE STUDIO ===
+(function() {
+  window.__sfx = {
+    start: new Audio('/start.mp3'),
+    snip: new Audio('/snip.mp3'),
+    close: new Audio('/close.mp3')
+  };
+  Object.values(window.__sfx).forEach(function(a) {
+    a.preload = 'auto';
+    a.load();
+  });
+
+  var audioUnlocked = false;
+  function unlockAudio() {
+    if (audioUnlocked) return;
+    audioUnlocked = true;
+    Object.values(window.__sfx).forEach(function(a) {
+      a.muted = true;
+      a.play().then(function() {
+        a.pause();
+        a.currentTime = 0;
+        a.muted = false;
+      }).catch(function() {});
+    });
+  }
+  window.addEventListener('touchstart', unlockAudio, { once: true });
+  window.addEventListener('click', unlockAudio, { once: true });
+
+  window.playSfxSafe = function(name) {
+    var a = window.__sfx[name];
+    if (!a) return;
+    try {
+      a.pause();
+      a.currentTime = 0;
+      a.play().catch(function(err) { console.log('Audio blocked:', name, err); });
+    } catch (e) {}
+  };
+})();
+</script>
 </body>
 </html>`);
 });
@@ -3305,6 +3345,7 @@ const PORT = process.env.SERVER_PORT || process.env.PORT || 3000;
 server.listen(PORT, '0.0.0.0', () => {
   console.log('SERVER LELANG AKTIF: http://localhost:' + PORT);
 });
+
 
 
 
