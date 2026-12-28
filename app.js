@@ -3355,6 +3355,45 @@ body.overlay-mode .ov-chat {
   document.addEventListener('DOMContentLoaded', function() { document.body.appendChild(btn); });
 })();
 </script>
+<script>
+// === TOMBOL EXPORT CSV & HAPUS REKAP (HANYA DI PANEL ADMIN) ===
+(function() {
+  if (location.search.includes('overlay=1')) return;
+  document.addEventListener('DOMContentLoaded', function() {
+    var wrap = document.createElement('div');
+    wrap.style.cssText = 'position:fixed;bottom:14px;left:14px;z-index:9999;display:flex;gap:8px;';
+
+    var btnCsv = document.createElement('button');
+    btnCsv.textContent = 'Export CSV';
+    btnCsv.style.cssText = 'padding:8px 12px;border:none;border-radius:8px;font-weight:700;font-size:12px;cursor:pointer;color:#fff;background:#0ea5e9;box-shadow:0 4px 12px rgba(0,0,0,0.4);';
+    btnCsv.onclick = function() {
+      window.location.href = '/api/rekap/export';
+    };
+
+    var btnDel = document.createElement('button');
+    btnDel.textContent = 'Hapus Rekap';
+    btnDel.style.cssText = 'padding:8px 12px;border:none;border-radius:8px;font-weight:700;font-size:12px;cursor:pointer;color:#fff;background:#b91c1c;box-shadow:0 4px 12px rgba(0,0,0,0.4);';
+    btnDel.onclick = function() {
+      var jawab = prompt('PERINGATAN: Semua data pemenang di rekap.json akan dikosongkan!\n\nKetik HAPUS (huruf besar) untuk konfirmasi:');
+      if (jawab !== 'HAPUS') {
+        alert('Dibatalkan. Data pemenang tetap aman.');
+        return;
+      }
+      fetch('/api/rekap/clear', { method: 'POST' })
+        .then(function(r) { return r.json(); })
+        .then(function(d) {
+          if (d.ok) alert('Berhasil! Data rekap pemenang sudah dikosongkan.');
+          else alert('Gagal menghapus: ' + (d.error || 'Error'));
+        })
+        .catch(function() { alert('Gagal terhubung ke server.'); });
+    };
+
+    wrap.appendChild(btnCsv);
+    wrap.appendChild(btnDel);
+    document.body.appendChild(wrap);
+  });
+})();
+</script>
 </body>
 </html>`);
 });
@@ -3393,4 +3432,26 @@ try {
   app.post('/api/wa/toggle', (req, res) => res.json({ active: waMod.setWaStatus(!waMod.getWaStatus()) }));
 } catch (err) {
   console.error('Gagal pasang route WA:', err.message);
+}
+
+// === ROUTE API REKAP AMAN (EXPORT CSV & HAPUS DENGAN KONFIRMASI) ===
+try {
+  const rekapStore = require('./rekap-store');
+  app.get('/api/rekap/list', (req, res) => {
+    res.json({ ok: true, count: rekapStore.loadRekap().length, data: rekapStore.loadRekap() });
+  });
+  app.get('/api/rekap/export', (req, res) => {
+    const data = rekapStore.loadRekap();
+    const csv = rekapStore.toCsv(data);
+    const tgl = new Date().toISOString().slice(0, 10);
+    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+    res.setHeader('Content-Disposition', 'attachment; filename="rekap-lelang-' + tgl + '.csv"');
+    res.send(csv);
+  });
+  app.post('/api/rekap/clear', (req, res) => {
+    rekapStore.clearRekap();
+    res.json({ ok: true, count: 0 });
+  });
+} catch (err) {
+  console.error('Gagal pasang route rekap:', err.message);
 }
