@@ -52,7 +52,10 @@ function ekstrakAlamat(teks) {
 }
 
 async function cekOngkirJnt(tujuanAlamat, beratGram = 1000) {
-  if (!BITESHIP_KEY || !tujuanAlamat) return { ok: false, reason: 'no_key_or_addr' };
+  if (!BITESHIP_KEY || !tujuanAlamat) {
+    console.log('[ONGKIR] KEY ADA?:', Boolean(BITESHIP_KEY), 'ALAMAT:', tujuanAlamat);
+    return { ok: false, reason: 'no_key_or_addr' };
+  }
 
   try {
     // 1. Cari area_id tujuan
@@ -62,6 +65,7 @@ async function cekOngkirJnt(tujuanAlamat, beratGram = 1000) {
       { headers: { Authorization: BITESHIP_KEY } }
     );
     const areaData = await areaRes.json();
+    console.log('[ONGKIR] Status:', areaRes.status, 'Input:', tujuanAlamat, 'Respon:', JSON.stringify(areaData));
     const area = areaData?.areas?.[0];
     if (!area?.id) return { ok: false, reason: 'area_not_found' };
 
@@ -88,6 +92,7 @@ async function cekOngkirJnt(tujuanAlamat, beratGram = 1000) {
       })
     });
     const rateData = await rateRes.json();
+    console.log('[ONGKIR] Rate Status:', rateRes.status, 'Respon:', JSON.stringify(rateData));
     const jnt = rateData?.pricing?.find(p => p.courier_code === 'jnt');
     if (!jnt) return { ok: false, reason: 'rate_not_found' };
 
