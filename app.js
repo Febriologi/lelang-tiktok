@@ -3337,6 +3337,24 @@ body.overlay-mode .ov-chat {
   };
 })();
 </script>
+<script>
+// === TOMBOL ON/OFF BOT WHATSAPP (HANYA DI PANEL ADMIN) ===
+(function() {
+  if (location.search.includes('overlay=1')) return;
+  var btn = document.createElement('button');
+  btn.id = 'waToggleBtn';
+  btn.style.cssText = 'position:fixed;bottom:14px;right:14px;z-index:9999;padding:8px 14px;border:none;border-radius:8px;font-weight:700;font-size:13px;cursor:pointer;color:#fff;box-shadow:0 4px 12px rgba(0,0,0,0.4);';
+  function updateUI(active) {
+    btn.textContent = active ? 'Bot WA: ON' : 'Bot WA: OFF';
+    btn.style.background = active ? '#10b981' : '#ef4444';
+  }
+  fetch('/api/wa/status').then(function(r){ return r.json(); }).then(function(d){ updateUI(d.active); }).catch(function(){});
+  btn.onclick = function() {
+    fetch('/api/wa/toggle', { method: 'POST' }).then(function(r){ return r.json(); }).then(function(d){ updateUI(d.active); }).catch(function(){});
+  };
+  document.addEventListener('DOMContentLoaded', function() { document.body.appendChild(btn); });
+})();
+</script>
 </body>
 </html>`);
 });
@@ -3366,4 +3384,13 @@ try {
   startWaBot();
 } catch (err) {
   console.error('Bot WA gagal dijalankan:', err.message);
+}
+
+// === ROUTE API ON/OFF BOT WHATSAPP ===
+try {
+  const waMod = require('./wa-bot');
+  app.get('/api/wa/status', (req, res) => res.json({ active: waMod.getWaStatus() }));
+  app.post('/api/wa/toggle', (req, res) => res.json({ active: waMod.setWaStatus(!waMod.getWaStatus()) }));
+} catch (err) {
+  console.error('Gagal pasang route WA:', err.message);
 }

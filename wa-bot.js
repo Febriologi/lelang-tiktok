@@ -3,22 +3,27 @@ const pino = require('pino');
 const fs = require('fs');
 const path = require('path');
 
-// Nomor WA khusus bot
 const NOMOR_BOT = '6289612345975';
-
-// Penyimpan status percakapan sementara per nomor pembeli
 const userState = new Map();
 
-// Helper untuk mengambil username TikTok dari teks balasan
+// Saklar ON/OFF (default: true / ON)
+let isBotActive = true;
+
+function getWaStatus() {
+  return isBotActive;
+}
+
+function setWaStatus(status) {
+  isBotActive = Boolean(status);
+  console.log('Status Bot WA diubah menjadi:', isBotActive ? 'ON' : 'OFF');
+  return isBotActive;
+}
+
 function ekstrakUsernameTiktok(teks) {
-  // Coba cari baris yang mengandung "tiktok" (misal: "Nama TikTok: @budi123")
   const match = teks.match(/(?:nama\s*)?tiktok\s*[:=-]?\s*@?([a-zA-Z0-9._]+)/i);
   if (match && match[1]) return match[1].toLowerCase().trim();
-
-  // Jika tidak ada label, cari kata yang diawali "@"
   const atMatch = teks.match(/@([a-zA-Z0-9._]+)/);
   if (atMatch && atMatch[1]) return atMatch[1].toLowerCase().trim();
-
   return null;
 }
 
@@ -61,11 +66,14 @@ async function startWaBot() {
 
   sock.ev.on('messages.upsert', async ({ messages }) => {
     try {
+      // Jika saklar OFF, langsung abaikan semua pesan masuk
+      if (!isBotActive) return;
+
       const msg = messages[0];
       if (!msg.message || msg.key.fromMe) return;
 
       const pengirim = msg.key.remoteJid;
-      if (pengirim.endsWith('@g.us')) return; // abaikan pesan grup
+      if (pengirim.endsWith('@g.us')) return;
 
       const isImage = Boolean(msg.message.imageMessage);
       const teks = (
@@ -77,7 +85,6 @@ async function startWaBot() {
 
       const status = userState.get(pengirim);
 
-      // TAHAP 1: Pemenang mengirim Screenshot (gambar) konfirmasi lelang
       if (isImage) {
         userState.set(pengirim, 'MENUNGGU_DATA');
         const balasanMintaData =
@@ -90,12 +97,12 @@ No HP:
 Alamat Lengkap (Kec/Kota):`;
 
         setTimeout(async () => {
+          if (!isBotActive) return;
           await sock.sendMessage(pengirim, { text: balasanMintaData });
         }, 1500);
         return;
       }
 
-      // TAHAP 2: Pemenang membalas dengan Nama TikTok, Nama, & Alamat
       if (status === 'MENUNGGU_DATA' && teks.length > 0) {
         const username = ekstrakUsernameTiktok(teks);
 
@@ -139,6 +146,7 @@ ${rincian}
 _(Belum termasuk ongkir dari Salatiga — admin akan segera info total akhir & rekening pembayaran)_`;
 
           setTimeout(async () => {
+            if (!isBotActive) return;
             await sock.sendMessage(pengirim, { text: balasanBiaya });
           }, 2000);
         } else {
@@ -147,7 +155,6 @@ _(Belum termasuk ongkir dari Salatiga — admin akan segera info total akhir & r
           });
         }
 
-        // Reset status setelah selesai diproses
         userState.delete(pengirim);
       }
     } catch (e) {
@@ -156,4 +163,4 @@ _(Belum termasuk ongkir dari Salatiga — admin akan segera info total akhir & r
   });
 }
 
-module.exports = { startWaBot };
+module.exports = { startWaBot, getWaStatus, setWaStatus };
