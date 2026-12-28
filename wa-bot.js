@@ -157,7 +157,7 @@ ${rincian}
 *Total Ikan (${menang.length} item): Rp${total.toLocaleString('id-ID')}*
 ${bagianOngkir}
 
-*Info:* Kamu bisa ketik *CEK ${cleanName}* kapan saja untuk melihat rekap terbaru.`;
+*Info:* Kamu bisa ketik *CEK ${cleanName}* untuk lihat rekap atau *ONGKIR kecamatan* untuk cek tarif kirim.`;
 
   return { found: true, text: teks, total };
 }
@@ -225,6 +225,39 @@ async function startWaBot() {
       if (current.lastPromptAt > 0 && (now - current.lastPromptAt) >= COOLDOWN_MS) {
         current = { stage: 'IDLE', username: '', lastPromptAt: 0, lastRemindAt: 0 };
         userState.set(pengirim, current);
+      }
+
+      // 0. Perintah manual cek ongkir: "ongkir <kecamatan>"
+      if (lower.startsWith('ongkir ')) {
+        const kecamatan = teks.slice(7).trim();
+        if (!kecamatan) {
+          await sock.sendMessage(pengirim, {
+            text: 'Ketik dengan format: *ONGKIR nama kecamatan*\nContoh: *ONGKIR Banyumanik Semarang*'
+          });
+          return;
+        }
+
+        const ongkir = await cekOngkirJnt(kecamatan, 1000);
+        if (ongkir.ok) {
+          await sock.sendMessage(pengirim, {
+            text:
+`Estimasi Ongkir *J&T (${ongkir.service})* dari Salatiga (1 kg):
+Tujuan: *${ongkir.areaName}*
+Tarif: *Rp${ongkir.price.toLocaleString('id-ID')}*
+Estimasi: ${ongkir.etd}
+
+_Catatan: Tarif dihitung per 1 kg._`
+          });
+        } else if (ongkir.reason === 'no_key_or_addr') {
+          await sock.sendMessage(pengirim, {
+            text: 'Fitur cek ongkir otomatis belum aktif. Admin akan segera bantu cek ongkir manual ya Kak.'
+          });
+        } else {
+          await sock.sendMessage(pengirim, {
+            text: `Kecamatan *${kecamatan}* belum ditemukan. Coba tambahkan nama kotanya ya Kak (contoh: *ONGKIR Banyumanik Semarang*).`
+          });
+        }
+        return;
       }
 
       // 1. Trigger manual: "cek namatiktok" atau "total namatiktok"
@@ -296,7 +329,7 @@ Nama Penerima:
 No HP:
 Alamat Lengkap (Kec/Kota):
 
-_Tulis nama TikTok tanpa tanda @ ya Kak (contoh: budi123). Jika nanti ada tambahan lot, bisa ketik *CEK namatiktok* untuk melihat rekap._`;
+_Tulis nama TikTok tanpa tanda @ ya Kak (contoh: budi123). Jika ingin cek ongkir dulu, ketik *ONGKIR namakecamatan*._`;
 
         setTimeout(async () => {
           if (!isBotActive) return;
