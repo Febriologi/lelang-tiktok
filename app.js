@@ -3359,3 +3359,11 @@ server.listen(PORT, '0.0.0.0', () => {
 
 
 
+
+// Jalankan Bot WhatsApp bersamaan dengan server lelang
+try {
+  const { startWaBot } = require('./wa-bot');
+  startWaBot();
+} catch (err) {
+  console.error('Bot WA gagal dijalankan:', err.message);
+}
