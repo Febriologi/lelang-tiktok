@@ -4,9 +4,8 @@ const fs = require('fs');
 const path = require('path');
 
 const NOMOR_BOT = '6289612345975';
-const BITESHIP_KEY = process.env.BITESHIP_API_KEY || '';
-// Kode pos Kecamatan Sidorejo, Kota Salatiga
-const ORIGIN_POSTAL_CODE = 50711;
+const RAJAONGKIR_KEY = process.env.RAJAONGKIR_API_KEY || '';
+let cachedOriginId = null;
 
 // State per nomor: { stage: 'IDLE' | 'MENUNGGU_DATA' | 'SELESAI', username: '', lastPromptAt: 0, lastRemindAt: 0 }
 const userState = new Map();
@@ -51,34 +50,76 @@ function ekstrakAlamat(teks) {
   return match && match[1] ? match[1].split('\n')[0].trim() : '';
 }
 
-function cekOngkirJnt(tujuanAlamat) {
-  if (!tujuanAlamat) return { ok: false, reason: 'no_addr' };
-  const fileOngkir = path.join(__dirname, 'ongkir.json');
-  if (!fs.existsSync(fileOngkir)) return { ok: false, reason: 'no_file' };
+async function getOriginIdSalatiga() {
+  if (cachedOriginId) return cachedOriginId;
+  const res = await fetch(
+    'https://rajaongkir.komerce.id/api/v1/destination/domestic-destination?search=Sidorejo%20Salatiga&limit=1&offset=0',
+    { headers: { key: RAJAONGKIR_KEY } }
+  );
+  const json = await res.json();
+  const id = json?.data?.[0]?.id;
+  if (id) cachedOriginId = id;
+  return id;
+}
+
+async function cekOngkirJnt(tujuanAlamat, beratGram = 1000) {
+  if (!RAJAONGKIR_KEY || !tujuanAlamat) {
+    console.log('[ONGKIR] RAJAONGKIR_API_KEY kosong atau alamat kosong.');
+    return { ok: false, reason: 'no_key_or_addr' };
+  }
 
   try {
-    const db = JSON.parse(fs.readFileSync(fileOngkir, 'utf8'));
-    const teks = String(tujuanAlamat).toLowerCase();
-
-    // Urutkan dari nama kota terpanjang agar "jakarta selatan" atau "tangerang selatan" cocok duluan
-    const entries = Object.entries(db).sort((a, b) => b[0].length - a[0].length);
-
-    for (const [kota, val] of entries) {
-      if (teks.includes(kota)) {
-        const tarif = Array.isArray(val) ? Number(val[0]) : Number(val);
-        const etd = Array.isArray(val) ? String(val[1]) : 'Estimasi 2-4 hari';
-        return {
-          ok: true,
-          areaName: kota.replace(/\b\w/g, c => c.toUpperCase()),
-          price: tarif,
-          service: 'EZ',
-          etd
-        };
-      }
+    const originId = await getOriginIdSalatiga();
+    if (!originId) {
+      console.log('[ONGKIR] Gagal mendapatkan origin ID Sidorejo Salatiga.');
+      return { ok: false, reason: 'origin_not_found' };
     }
-    return { ok: false, reason: 'area_not_found' };
+
+    const q = encodeURIComponent(tujuanAlamat.trim());
+    const destRes = await fetch(
+      `https://rajaongkir.komerce.id/api/v1/destination/domestic-destination?search=${q}&limit=1&offset=0`,
+      { headers: { key: RAJAONGKIR_KEY } }
+    );
+    const destJson = await destRes.json();
+    const dest = destJson?.data?.[0];
+
+    if (!dest?.id) {
+      console.log('[ONGKIR] Tujuan tidak ditemukan:', tujuanAlamat, JSON.stringify(destJson));
+      return { ok: false, reason: 'area_not_found' };
+    }
+
+    const body = new URLSearchParams({
+      origin: String(originId),
+      destination: String(dest.id),
+      weight: String(beratGram),
+      courier: 'jnt'
+    });
+
+    const costRes = await fetch('https://rajaongkir.komerce.id/api/v1/calculate/domestic-cost', {
+      method: 'POST',
+      headers: {
+        key: RAJAONGKIR_KEY,
+        'Content-Type': 'application/x-www-form-urlencoded'
+      },
+      body: body.toString()
+    });
+    const costJson = await costRes.json();
+    const jnt = costJson?.data?.[0];
+
+    if (!jnt || !jnt.cost) {
+      console.log('[ONGKIR] Tarif J&T tidak tersedia:', JSON.stringify(costJson));
+      return { ok: false, reason: 'rate_not_found' };
+    }
+
+    return {
+      ok: true,
+      areaName: dest.label || dest.district_name || tujuanAlamat,
+      price: Number(jnt.cost),
+      service: jnt.service || 'EZ',
+      etd: jnt.etd || '-'
+    };
   } catch (e) {
-    console.error('[ONGKIR] Error baca ongkir.json:', e.message);
+    console.error('[ONGKIR] Error RajaOngkir:', e.message);
     return { ok: false, reason: 'error' };
   }
 }
