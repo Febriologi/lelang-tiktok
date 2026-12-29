@@ -429,8 +429,8 @@ Estimasi: ${ongkir.etd}`;
               hasilAi.kota || '',
             ].map((s) => String(s).replace(/,/g, ' ').trim()).filter(Boolean).join(',');
 
-            balasan += `\n\n*Format Copas J&T:*\n${copasJnt}`;
             await sock.sendMessage(pengirim, { text: balasan });
+            await sock.sendMessage(pengirim, { text: copasJnt });
             return;
           }
         } catch (err) {
