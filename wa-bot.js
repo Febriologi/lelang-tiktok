@@ -421,6 +421,15 @@ Estimasi: ${ongkir.etd}`;
               balasan += `\n\nOngkir J&T belum bisa dicek otomatis, admin akan bantu cek manual ya Kak.`;
             }
 
+            const copasJnt = [
+              hasilAi.nama || '',
+              hasilAi.no_hp || '',
+              hasilAi.alamat_lengkap || '',
+              hasilAi.kecamatan || '',
+              hasilAi.kota || '',
+            ].map((s) => String(s).replace(/,/g, ' ').trim()).filter(Boolean).join(',');
+
+            balasan += `\n\n*Format Copas J&T:*\n${copasJnt}`;
             await sock.sendMessage(pengirim, { text: balasan });
             return;
           }
