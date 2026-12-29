@@ -2,6 +2,7 @@
 const pino = require('pino');
 const fs = require('fs');
 const path = require('path');
+const { ekstrakAlamat: ekstrakAlamatAi } = require('./aiAlamat');
 
 const NOMOR_BOT = '6289612345975';
 const RAJAONGKIR_KEY = process.env.RAJAONGKIR_API_KEY || '';
@@ -360,6 +361,49 @@ _Catatan: Tarif dihitung per 1 kg._`
       }
 
       // 1. Trigger manual: "cek namatiktok" atau "total namatiktok"
+      // 0.5. Ekstrak alamat berantakan pakai Gemini AI -> langsung oper ke cekOngkirJnt()
+      if (!isImage && teks.length >= 12 && !lower.startsWith('cek ') && !lower.startsWith('total ') && !lower.startsWith('ongkir ')) {
+        try {
+          const hasilAi = await ekstrakAlamatAi(teks);
+          if (hasilAi.is_alamat) {
+            if (!hasilAi.lengkap) {
+              await sock.sendMessage(pengirim, { text: hasilAi.pesan_pengingat });
+              return;
+            }
+
+            const queryTujuan = `${hasilAi.kecamatan} ${hasilAi.kota}`.trim();
+            const ongkir = await cekOngkirJnt(queryTujuan, 1000);
+            let balasan =
+`Alamat sudah kami rapikan:
+Nama: *${hasilAi.nama || '-'}*
+HP: ${hasilAi.no_hp || '-'}
+Alamat: ${hasilAi.alamat_lengkap || '-'}
+Kecamatan: ${hasilAi.kecamatan}
+Kota/Kab: ${hasilAi.kota}`;
+
+            if (ongkir.ok) {
+              balasan +=
+`
+
+Estimasi Ongkir *J&T (${ongkir.service})* dari Salatiga (1 kg):
+Tujuan: *${ongkir.areaName}*
+Tarif: *Rp${ongkir.price.toLocaleString('id-ID')}*
+Estimasi: ${ongkir.etd}`;
+            } else if (ongkir.reason === 'ambiguous') {
+              const daftar = ongkir.options.map((o, i) => `${i + 1}. ${o}`).join('\n');
+              balasan += `\n\nAda beberapa lokasi bernama *${hasilAi.kecamatan}*:\n${daftar}\n\nKetik nama kota lengkapnya ya Kak.`;
+            } else {
+              balasan += `\n\nOngkir J&T belum bisa dicek otomatis, admin akan bantu cek manual ya Kak.`;
+            }
+
+            await sock.sendMessage(pengirim, { text: balasan });
+            return;
+          }
+        } catch (err) {
+          console.error('Error AI ekstrak alamat:', err.message);
+        }
+      }
+
       if (lower.startsWith('cek ') || lower.startsWith('total ')) {
         const username = ekstrakUsernameTiktok(teks) || teks.split(/\s+/).slice(1).join(' ').replace(/^@/, '').trim();
         if (!username) return;
