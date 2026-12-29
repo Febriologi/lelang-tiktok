@@ -364,7 +364,9 @@ _Catatan: Tarif dihitung per 1 kg._`
       // 0.5. Ekstrak alamat berantakan pakai Gemini AI -> langsung oper ke cekOngkirJnt()
       if (!isImage && teks.length >= 12 && !lower.startsWith('cek ') && !lower.startsWith('total ') && !lower.startsWith('ongkir ')) {
         try {
+          console.log('[AI] Memeriksa alamat dari:', pengirim, '| teks:', teks);
           const hasilAi = await ekstrakAlamatAi(teks);
+          console.log('[AI] Hasil:', JSON.stringify(hasilAi));
           if (hasilAi.is_alamat) {
             if (!hasilAi.lengkap) {
               await sock.sendMessage(pengirim, { text: hasilAi.pesan_pengingat });
