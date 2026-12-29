@@ -35,6 +35,62 @@ function normalisasiNama(str) {
     .trim();
 }
 
+// === FUZZY MATCH NAMA TIKTOK (contoh: "andii" -> "andiii") ===
+function hitungJarakTeks(a, b) {
+  const m = a.length, n = b.length;
+  const dp = Array.from({ length: m + 1 }, () => Array(n + 1).fill(0));
+  for (let i = 0; i <= m; i++) dp[i][0] = i;
+  for (let j = 0; j <= n; j++) dp[0][j] = j;
+  for (let i = 1; i <= m; i++) {
+    for (let j = 1; j <= n; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+    }
+  }
+  return dp[m][n];
+}
+
+function cariNamaMirip(input) {
+  const target = normalisasiNama(input);
+  if (!target) return null;
+  const fileRekap = path.join(__dirname, 'rekap.json');
+  if (!fs.existsSync(fileRekap)) return null;
+
+  let data = [];
+  try {
+    data = JSON.parse(fs.readFileSync(fileRekap, 'utf8'));
+  } catch (e) {
+    return null;
+  }
+
+  const daftarUnik = [...new Set(data.map((d) => String(d.user || '').replace(/^@/, '').trim()).filter(Boolean))];
+  if (daftarUnik.length === 0) return null;
+
+  // 1. Cek cocok persis dulu
+  const persis = daftarUnik.find((u) => normalisasiNama(u) === target);
+  if (persis) return { nama: persis, mirip: false };
+
+  // 2. Cek kemiripan (beda maksimal 2 huruf, atau mengandung/diawali teks yang sama)
+  let terbaik = null;
+  let skorTerbaik = Infinity;
+
+  for (const u of daftarUnik) {
+    const norm = normalisasiNama(u);
+    const jarak = hitungJarakTeks(target, norm);
+    const maxBeda = target.length <= 4 ? 1 : 2;
+
+    if (jarak <= maxBeda && jarak < skorTerbaik) {
+      skorTerbaik = jarak;
+      terbaik = u;
+    } else if (!terbaik && (norm.startsWith(target) || target.startsWith(norm)) && Math.abs(norm.length - target.length) <= 3) {
+      terbaik = u;
+    }
+  }
+
+  return terbaik ? { nama: terbaik, mirip: true } : null;
+}
+
+
 function ekstrakUsernameTiktok(teks) {
   const match = teks.match(/(?:nama\s*)?tiktok\s*[:=-]?\s*(.+)/i);
   if (match && match[1]) {
@@ -307,7 +363,17 @@ _Catatan: Tarif dihitung per 1 kg._`
       if (lower.startsWith('cek ') || lower.startsWith('total ')) {
         const username = ekstrakUsernameTiktok(teks) || teks.split(/\s+/).slice(1).join(' ').replace(/^@/, '').trim();
         if (!username) return;
-        const hasil = buatRincianTagihan(username);
+        let usernameDipakai = username;
+        let catatanTypo = '';
+        let hasil = buatRincianTagihan(usernameDipakai);
+        if (!hasil || (hasil.items && hasil.items.length === 0)) {
+          const cocok = cariNamaMirip(usernameDipakai);
+          if (cocok && cocok.mirip) {
+            usernameDipakai = cocok.nama;
+            hasil = buatRincianTagihan(usernameDipakai);
+            catatanTypo = `(Menampilkan data untuk *${usernameDipakai}* ? dikoreksi otomatis dari "${username}")\n\n`;
+          }
+        }
         if (hasil.found) {
           await sock.sendMessage(pengirim, { text: hasil.text });
         } else {
