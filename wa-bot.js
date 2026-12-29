@@ -482,7 +482,7 @@ Nama Penerima:
 No HP:
 Alamat Lengkap (Kec/Kota):
 
-_Tulis nama TikTok tanpa tanda @ ya Kak (contoh: budi123). Jika ingin cek ongkir dulu, ketik *ONGKIR namakecamatan*._`;
+_Tulis nama TikTok tanpa tanda @ ya Kak (contoh: budi123)._`;
 
         setTimeout(async () => {
           if (!isBotActive) return;
