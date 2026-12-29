@@ -505,22 +505,27 @@ Estimasi: ${ongkir.etd}`;
 
         // C. SS pertama dalam 1 hari ini -> kirim form simpel tanpa @
         userState.set(pengirim, { stage: 'MENUNGGU_DATA', username: '', lastPromptAt: now, lastRemindAt: now });
-        const balasanMintaData =
+        const balasanNotice =
 `Halo Kak! Terima kasih sudah mengirim bukti konfirmasi lelang *Kirana Molly*.
 
 Jika menang lebih dari 1 lot, silakan kirim semua screenshot-nya dulu ya.
-Kalau sudah selesai, cukup balas *1x saja* dengan format ini:
-
-Nama TikTok:
-Nama Penerima:
-No HP:
-Alamat Lengkap (Kec/Kota):
+Kalau sudah selesai, cukup balas *1x saja* menggunakan format pada pesan di bawah ini.
 
 _Tulis nama TikTok tanpa tanda @ ya Kak (contoh: budi123)._`;
 
+        const balasanFormat =
+`Nama TikTok: 
+Nama Penerima: 
+No HP: 
+Alamat Lengkap (Kec/Kota): `;
+
         setTimeout(async () => {
-          if (!isBotActive) return;
-          await sock.sendMessage(pengirim, { text: balasanMintaData });
+          try {
+            await sock.sendMessage(pengirim, { text: balasanNotice });
+            await sock.sendMessage(pengirim, { text: balasanFormat });
+          } catch (e) {
+            console.error('Gagal kirim balasan awal:', e.message);
+          }
         }, 1500);
         return;
       }
