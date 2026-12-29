@@ -1,8 +1,8 @@
-﻿const { default: makeWASocket, useMultiFileAuthState, DisconnectReason } = require('@whiskeysockets/baileys');
+﻿const { default: makeWASocket, useMultiFileAuthState, DisconnectReason, downloadMediaMessage } = require('@whiskeysockets/baileys');
 const pino = require('pino');
 const fs = require('fs');
 const path = require('path');
-const { ekstrakAlamat: ekstrakAlamatAi } = require('./aiAlamat');
+const { ekstrakAlamat: ekstrakAlamatAi, ekstrakAlamatDariGambar } = require('./aiAlamat');
 
 const NOMOR_BOT = '6289612345975';
 const RAJAONGKIR_KEY = process.env.RAJAONGKIR_API_KEY || '';
@@ -10,6 +10,7 @@ let cachedOriginId = null;
 
 // State per nomor: { stage: 'IDLE' | 'MENUNGGU_DATA' | 'SELESAI', username: '', lastPromptAt: 0, lastRemindAt: 0 }
 const userState = new Map();
+const draftAlamat = new Map(); // { teks: string, updatedAt: number }
 
 // Cooldown 1 hari (24 jam)
 const COOLDOWN_MS = 24 * 60 * 60 * 1000;
@@ -361,18 +362,40 @@ _Catatan: Tarif dihitung per 1 kg._`
       }
 
       // 1. Trigger manual: "cek namatiktok" atau "total namatiktok"
-      // 0.5. Ekstrak alamat berantakan pakai Gemini AI -> langsung oper ke cekOngkirJnt()
-      if (!isImage && teks.length >= 12 && !lower.startsWith('cek ') && !lower.startsWith('total ') && !lower.startsWith('ongkir ')) {
+      // 0.5. Ekstrak alamat (mendukung teks cicilan & screenshot alamat) pakai Gemini AI
+      const bisaCekAlamatTeks = !isImage && teks.length >= 4 && !lower.startsWith('cek ') && !lower.startsWith('total ') && !lower.startsWith('ongkir ');
+      if (isImage || bisaCekAlamatTeks) {
         try {
-          console.log('[AI] Memeriksa alamat dari:', pengirim, '| teks:', teks);
-          const hasilAi = await ekstrakAlamatAi(teks);
-          console.log('[AI] Hasil:', JSON.stringify(hasilAi));
-          if (hasilAi.is_alamat) {
+          const prevDraft = draftAlamat.get(pengirim);
+          const draftAktif = prevDraft && (now - prevDraft.updatedAt) < 30 * 60 * 1000 ? prevDraft.teks : '';
+          let hasilAi = null;
+
+          if (isImage) {
+            const buffer = await downloadMediaMessage(msg, 'buffer', {});
+            const mimeType = msg.message.imageMessage?.mimetype || 'image/jpeg';
+            hasilAi = await ekstrakAlamatDariGambar(buffer, mimeType, teks, draftAktif);
+          } else {
+            hasilAi = await ekstrakAlamatAi(teks, draftAktif);
+          }
+
+          if (hasilAi && hasilAi.is_alamat) {
+            const gabunganTeks = [
+              hasilAi.nama ? `Nama: ${hasilAi.nama}` : '',
+              hasilAi.no_hp ? `HP: ${hasilAi.no_hp}` : '',
+              hasilAi.alamat_lengkap ? `Alamat: ${hasilAi.alamat_lengkap}` : '',
+              hasilAi.kecamatan ? `Kecamatan: ${hasilAi.kecamatan}` : '',
+              hasilAi.kota ? `Kota: ${hasilAi.kota}` : '',
+            ].filter(Boolean).join(', ');
+
             if (!hasilAi.lengkap) {
+              // Simpan cicilan alamat selama 30 menit agar chat berikutnya digabung
+              draftAlamat.set(pengirim, { teks: gabunganTeks, updatedAt: now });
               await sock.sendMessage(pengirim, { text: hasilAi.pesan_pengingat });
               return;
             }
 
+            // Alamat sudah lengkap -> hapus draft & langsung cek ongkir J&T
+            draftAlamat.delete(pengirim);
             const queryTujuan = `${hasilAi.kecamatan} ${hasilAi.kota}`.trim();
             const ongkir = await cekOngkirJnt(queryTujuan, 1000);
             let balasan =
