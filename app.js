@@ -3455,7 +3455,7 @@ app.get('/laporan', (req, res) => {
 });
 
 app.get('/api/rekap', (req, res) => {
-  const fileRekap = path.join(__dirname, 'rekap.json');
+  const fileRekap = WINNERS_FILE;
   if (!fs.existsSync(fileRekap)) return res.json([]);
   try {
     res.json(JSON.parse(fs.readFileSync(fileRekap, 'utf8')));
@@ -3466,7 +3466,7 @@ app.get('/api/rekap', (req, res) => {
 
 app.post('/api/rekap/update', (req, res) => {
   const { index, status } = req.body || {};
-  const fileRekap = path.join(__dirname, 'rekap.json');
+  const fileRekap = WINNERS_FILE;
   if (!fs.existsSync(fileRekap)) return res.status(404).json({ ok: false });
   try {
     const data = JSON.parse(fs.readFileSync(fileRekap, 'utf8'));
