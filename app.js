@@ -449,13 +449,13 @@ async function fetchOverlayWinners() {
       box.innerHTML = '<div class="ov-win-title">RIWAYAT PEMENANG</div><div style="font-size:10px;opacity:.75;margin-top:4px;text-align:center">Belum ada pemenang</div>';
       return;
     }
-    const html = arr.slice(0, 6).map((w, i) => {
+    const html = arr.slice(0, 5).map((w, i) => {
       const nama = w.winner || w.name || '-';
       const nominal = w.amount || w.bid || 0;
-      return '<div style="font-size:10px;line-height:1.25;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px #000">' +
+      return '<div style="font-size:10px;line-height:1.35;margin-top:2px;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px #000">' +
         (i + 1) + '. ' + nama + ' <b style="color:#fde047">' + nominal + '</b></div>';
     }).join('');
-    box.innerHTML = '<div class="ov-win-title" style="margin-bottom:4px">RIWAYAT PEMENANG</div><div style="font-size:11px;line-height:1.25;display:flex;flex-direction:column;gap:2px;overflow:hidden">' + html + '</div>';
+    box.innerHTML = '<div class="ov-win-title" style="margin-bottom:4px">RIWAYAT PEMENANG</div><div style="display:block;overflow-y:auto;width:100%">' + html + '</div>';
   } catch (e) {}
 }
 // polling fetchOverlayWinners dimatikan
