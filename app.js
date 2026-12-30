@@ -2191,7 +2191,7 @@ function safeClearWinners(){
   if (!latestState || !latestState.winnerHistory || !latestState.winnerHistory.length) {
     return alert('Tidak ada data pemenang untuk dihapus.');
   }
-  const jawab = prompt('PERINGATAN: Semua riwayat pemenang sesi ini akan dikosongkan!\n\nKetik HAPUS (huruf besar) untuk konfirmasi:');
+  const jawab = prompt('PERINGATAN: Semua riwayat pemenang sesi ini akan dikosongkan! Ketik HAPUS (huruf besar) untuk konfirmasi:');
   if (jawab !== 'HAPUS') return alert('Dibatalkan. Data pemenang tetap aman.');
   safeClearWinners();
 }
@@ -2211,7 +2211,7 @@ function archiveSession(){
   })
   .then(r => r.json())
   .then(d => {
-    if (d.ok) alert('Berhasil diarsipkan: ' + d.name + ' (' + d.count + ' lot)\nSesi aktif siap untuk live berikutnya.');
+    if (d.ok) alert('Berhasil diarsipkan: ' + d.name + ' (' + d.count + ' lot)');
     else alert('Gagal mengarsipkan: ' + (d.error || 'Error'));
   })
   .catch(() => alert('Gagal terhubung ke server.'));
@@ -3422,7 +3422,7 @@ body.overlay-mode .ov-chat {
     btnDel.textContent = 'Hapus Rekap';
     btnDel.style.cssText = 'padding:8px 12px;border:none;border-radius:8px;font-weight:700;font-size:12px;cursor:pointer;color:#fff;background:#b91c1c;box-shadow:0 4px 12px rgba(0,0,0,0.4);';
     btnDel.onclick = function() {
-      var jawab = prompt('PERINGATAN: Semua data pemenang di rekap.json akan dikosongkan!\n\nKetik HAPUS (huruf besar) untuk konfirmasi:');
+      var jawab = prompt('PERINGATAN: Semua data pemenang di rekap.json akan dikosongkan! Ketik HAPUS (huruf besar) untuk konfirmasi:');
       if (jawab !== 'HAPUS') {
         alert('Dibatalkan. Data pemenang tetap aman.');
         return;
