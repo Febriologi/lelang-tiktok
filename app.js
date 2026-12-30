@@ -18,6 +18,23 @@ const path = require('path');
 app.use(express.static(__dirname));
 const LOT_CONFIG_FILE = path.join(__dirname, 'lot_config.json');
 const WINNERS_FILE = path.join(__dirname, 'winners.json');
+const ARCHIVE_FILE = path.join(__dirname, 'arsip-sesi.json');
+function loadArchives() {
+  try {
+    if (fs.existsSync(ARCHIVE_FILE)) {
+      const a = JSON.parse(fs.readFileSync(ARCHIVE_FILE, 'utf8'));
+      return Array.isArray(a) ? a : [];
+    }
+  } catch (e) {}
+  return [];
+}
+function saveArchives(list) {
+  try {
+    const tmp = ARCHIVE_FILE + '.tmp';
+    fs.writeFileSync(tmp, JSON.stringify(list, null, 2), 'utf8');
+    fs.renameSync(tmp, ARCHIVE_FILE);
+  } catch (e) {}
+}
 try {
   if (fs.existsSync(WINNERS_FILE)) {
     const lw = JSON.parse(fs.readFileSync(WINNERS_FILE, 'utf8'));
@@ -2074,6 +2091,7 @@ body.overlay-mode .ov-chat {
       <div class="sec">Riwayat Pemenang Sesi</div>
       <div style="display:flex;gap:5px">
         <button id="btnCopyAll" class="btn-sm" onclick="copyAllWinners()">Salin Semua</button>
+        <button class="btn-sm" style="color:#fde047" onclick="archiveSession()">Arsipkan Sesi</button>
         <button class="btn-sm" style="color:#6ee7b7" onclick="exportWinnersCSV()">Export CSV</button>
         <button class="btn-sm" style="color:#fca5a5" onclick="safeClearWinners()">Hapus</button>
       </div>
@@ -2176,6 +2194,27 @@ function safeClearWinners(){
   const jawab = prompt('PERINGATAN: Semua riwayat pemenang sesi ini akan dikosongkan!\n\nKetik HAPUS (huruf besar) untuk konfirmasi:');
   if (jawab !== 'HAPUS') return alert('Dibatalkan. Data pemenang tetap aman.');
   socket.emit('clear_winners');
+}
+
+function archiveSession(){
+  if (!latestState || !latestState.winnerHistory || !latestState.winnerHistory.length) {
+    return alert('Belum ada pemenang di sesi ini untuk diarsipkan.');
+  }
+  const tgl = new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+  const defaultName = tgl + ' | ' + (latestState.title || 'LELANG');
+  const name = prompt('Masukkan nama arsip sesi ini (bisa langsung OK):', defaultName);
+  if (name === null) return;
+  fetch('/api/arsip/simpan', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name: name.trim() || defaultName })
+  })
+  .then(r => r.json())
+  .then(d => {
+    if (d.ok) alert('Berhasil diarsipkan: ' + d.name + ' (' + d.count + ' lot)\nSesi aktif siap untuk live berikutnya.');
+    else alert('Gagal mengarsipkan: ' + (d.error || 'Error'));
+  })
+  .catch(() => alert('Gagal terhubung ke server.'));
 }
 
 function copyAllWinners(){
@@ -3413,6 +3452,42 @@ const PORT = process.env.SERVER_PORT || process.env.PORT || 3000;
 // === API & HALAMAN LAPORAN SUPPLIER ===
 app.get('/laporan', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'laporan.html'));
+});
+
+app.get('/api/arsip', (req, res) => {
+  res.json(loadArchives());
+});
+
+app.post('/api/arsip/simpan', (req, res) => {
+  if (!Array.isArray(winnerHistory) || winnerHistory.length === 0) {
+    return res.status(400).json({ ok: false, error: 'Tidak ada data pemenang untuk diarsipkan.' });
+  }
+  const now = new Date();
+  const labelWaktu = now.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }) + ' ' +
+    now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+  const namaSesi = (req.body && req.body.name) ? String(req.body.name).trim() : (labelWaktu + ' | ' + (auction.title || 'LELANG'));
+  const list = loadArchives();
+  const entry = {
+    id: 'sesi-' + Date.now(),
+    name: namaSesi,
+    createdAt: now.toISOString(),
+    count: winnerHistory.length,
+    items: JSON.parse(JSON.stringify(winnerHistory))
+  };
+  list.unshift(entry);
+  saveArchives(list);
+  winnerHistory = [];
+  saveWinners();
+  broadcastState();
+  res.json({ ok: true, id: entry.id, name: entry.name, count: entry.count });
+});
+
+app.post('/api/arsip/hapus', (req, res) => {
+  const id = req.body && req.body.id;
+  if (!id) return res.status(400).json({ ok: false, error: 'ID arsip tidak valid.' });
+  const list = loadArchives().filter(x => x.id !== id);
+  saveArchives(list);
+  res.json({ ok: true });
 });
 
 app.get('/api/rekap', (req, res) => {

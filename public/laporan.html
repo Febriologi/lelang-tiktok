@@ -45,7 +45,11 @@
     <div class="controls">
       <div class="control-group">
         <label>Filter Supplier</label>
-        <select id="filterSupplier"></select>
+        <select id="filterSesi" onchange="gantiSesi()" style="background:#0f172a;color:#fde047;border:1px solid rgba(250,204,21,.4);border-radius:6px;padding:6px 8px;font-weight:700;margin-right:6px">
+      <option value="ACTIVE">Sesi Aktif (Berjalan)</option>
+    </select>
+    <button id="btnHapusArsip" onclick="hapusArsipTerpilih()" style="display:none;background:#7f1d1d;color:#fecaca;border:1px solid #ef4444;border-radius:6px;padding:6px 9px;font-weight:700;cursor:pointer;margin-right:6px">Hapus Arsip</button>
+    <select id="filterSupplier"></select>
       </div>
       <div class="control-group">
         <label>Filter Status</label>
@@ -212,5 +216,52 @@ detail + '\n\n' +
 
     muatData();
   </script>
+<script>
+let __arsipList = [];
+async function muatDaftarArsip() {
+  try {
+    const res = await fetch('/api/arsip?t=' + Date.now());
+    __arsipList = await res.json();
+    const sel = document.getElementById('filterSesi');
+    if (!sel) return;
+    const prev = sel.value || 'ACTIVE';
+    sel.innerHTML = '<option value="ACTIVE">Sesi Aktif (Berjalan)</option>' +
+      (__arsipList || []).map(a => '<option value="' + a.id + '">' + a.name + ' (' + a.count + ' lot)</option>').join('');
+    sel.value = (__arsipList.some(a => a.id === prev) || prev === 'ACTIVE') ? prev : 'ACTIVE';
+  } catch (e) {}
+}
+async function gantiSesi() {
+  const sel = document.getElementById('filterSesi');
+  const btn = document.getElementById('btnHapusArsip');
+  if (!sel) return;
+  const val = sel.value;
+  if (val === 'ACTIVE') {
+    if (btn) btn.style.display = 'none';
+    const r = await fetch('/api/rekap?t=' + Date.now());
+    allData = await r.json();
+  } else {
+    if (btn) btn.style.display = 'inline-block';
+    const found = __arsipList.find(a => a.id === val);
+    allData = found ? (found.items || []) : [];
+  }
+  if (typeof render === 'function') render();
+}
+async function hapusArsipTerpilih() {
+  const sel = document.getElementById('filterSesi');
+  if (!sel || sel.value === 'ACTIVE') return;
+  const found = __arsipList.find(a => a.id === sel.value);
+  const jawab = prompt('Hapus arsip permanen "' + (found ? found.name : '') + '"?\n\nKetik HAPUS untuk konfirmasi:');
+  if (jawab !== 'HAPUS') return;
+  await fetch('/api/arsip/hapus', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id: sel.value })
+  });
+  sel.value = 'ACTIVE';
+  await muatDaftarArsip();
+  await gantiSesi();
+}
+setTimeout(muatDaftarArsip, 400);
+</script>
 </body>
 </html>
