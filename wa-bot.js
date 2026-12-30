@@ -707,14 +707,42 @@ Alamat Lengkap (Kec/Kota): `;
         const ongkir = alamatTujuan ? await cekOngkirJnt(alamatTujuan, 1000) : null;
         const hasil = buatRincianTagihan(cleanName, ongkir);
 
+        // Ekstrak data penerima & No HP sederhana dari pesan untuk Chat 2 (J&T)
+        const getField = (label) => {
+          const m = teks.match(new RegExp(label + '\\s*[:=]?\\s*(.+)', 'i'));
+          return m ? m[1].trim() : '-';
+        };
+        const namaPenerima = getField('Nama Penerima');
+        const noHp = getField('No\\s*HP');
+        const chat2Jnt =
+`*DATA KIRIM J&T (Salin & Tempel)*
+Penerima: ${namaPenerima}
+No HP: ${noHp}
+Alamat: ${alamatTujuan || '-'}
+Tujuan: ${ongkir && ongkir.ok ? ongkir.areaName : '-'}
+Ongkir: ${ongkir && ongkir.ok ? 'Rp' + ongkir.price.toLocaleString('id-ID') : 'Cek manual'}`;
+
         setTimeout(async () => {
           if (!isBotActive) return;
-          if (hasil.found) {
+          if (hasil.found && hasil.multiple) {
+            pilihanAkunPending[pengirim] = hasil.pilihan;
+            const daftarTeks = hasil.pilihan.map((p, idx) =>
+              `${idx + 1}. *${p.nick}* (@${p.user}) ? ${p.lots}`
+            ).join('\n');
+            await sock.sendMessage(pengirim, {
+              text: `Ada beberapa akun TikTok dengan nama mirip:\n\n${daftarTeks}\n\nBalas dengan *angka* (misal: *1* atau *2*) sesuai akun Kakak ya!`
+            });
+            await sock.sendMessage(pengirim, { text: chat2Jnt });
+          } else if (hasil.found) {
+            // Chat 1: Rincian Lot & Total Akhir
             await sock.sendMessage(pengirim, { text: hasil.text });
+            // Chat 2: Format copy-paste J&T
+            await sock.sendMessage(pengirim, { text: chat2Jnt });
           } else {
             await sock.sendMessage(pengirim, {
               text: `Terima kasih datanya sudah diterima! Namun nama TikTok *${cleanName}* belum ditemukan di rekap lelang terakhir. Tidak masalah Kak, admin akan bantu cek manual dari semua screenshot yang Kakak kirim ya.`
             });
+            await sock.sendMessage(pengirim, { text: chat2Jnt });
           }
         }, 1500);
 
