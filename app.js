@@ -113,7 +113,7 @@ let auction = {
   isClosed: true,
   sniperActive: false,
   highestBid: 0,
-  highestBidder: '-', highestBidderId: (typeof auction !== "undefined" && auction.leaderId) ? auction.leaderId : "",
+  highestBidder: '-', highestBidderId: "",
   bids: [],
   allowedUsers: {}
 };
