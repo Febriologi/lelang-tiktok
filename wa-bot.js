@@ -63,11 +63,15 @@ function getDaftarPemenangTerbaru() {
     if (!fs.existsSync(p)) continue;
     try {
       const json = JSON.parse(fs.readFileSync(p, 'utf8'));
-      if (k.isArsip && Array.isArray(json) && json.length > 0 && Array.isArray(json[0].items) && json[0].items.length > 0) {
-        return json[0].items;
-      }
-      if (!k.isArsip && Array.isArray(json) && json.length > 0) {
-        return json;
+      const list = k.isArsip
+        ? (Array.isArray(json) && json[0] && Array.isArray(json[0].items) ? json[0].items : [])
+        : (Array.isArray(json) ? json : []);
+      if (list.length > 0) {
+        return list.map(item => ({
+          user: item.user || item.username || item.winner || item.name || '',
+          lot: item.lot || item.label || (item.lotNo ? 'Lot ' + item.lotNo : 'Lot'),
+          harga: Number(item.harga || item.price || item.bid || item.nominal || item.amount || 0)
+        }));
       }
     } catch (e) {}
   }
