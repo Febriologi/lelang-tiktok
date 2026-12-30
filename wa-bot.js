@@ -52,18 +52,33 @@ function hitungJarakTeks(a, b) {
   return dp[m][n];
 }
 
+function getDaftarPemenangTerbaru() {
+  const kandidat = [
+    { file: 'rekap.json', isArsip: false },
+    { file: 'winners.json', isArsip: false },
+    { file: 'arsip-sesi.json', isArsip: true }
+  ];
+  for (const k of kandidat) {
+    const p = path.join(__dirname, k.file);
+    if (!fs.existsSync(p)) continue;
+    try {
+      const json = JSON.parse(fs.readFileSync(p, 'utf8'));
+      if (k.isArsip && Array.isArray(json) && json.length > 0 && Array.isArray(json[0].items) && json[0].items.length > 0) {
+        return json[0].items;
+      }
+      if (!k.isArsip && Array.isArray(json) && json.length > 0) {
+        return json;
+      }
+    } catch (e) {}
+  }
+  return [];
+}
+
 function cariNamaMirip(input) {
   const target = normalisasiNama(input);
   if (!target) return null;
-  const fileRekap = path.join(__dirname, 'rekap.json');
-  if (!fs.existsSync(fileRekap)) return null;
-
-  let data = [];
-  try {
-    data = JSON.parse(fs.readFileSync(fileRekap, 'utf8'));
-  } catch (e) {
-    return null;
-  }
+  const data = getDaftarPemenangTerbaru();
+  if (data.length === 0) return null;
 
   const daftarUnik = [...new Set(data.map((d) => String(d.user || '').replace(/^@/, '').trim()).filter(Boolean))];
   if (daftarUnik.length === 0) return null;
@@ -201,15 +216,8 @@ async function cekOngkirJnt(tujuanAlamat, beratGram = 1000) {
 }
 
 function buatRincianTagihan(rawUsername, infoOngkirObj = null) {
-  const fileRekap = path.join(__dirname, 'rekap.json');
-  if (!fs.existsSync(fileRekap)) return { found: false, reason: 'no_file' };
-
-  let dataLelang = [];
-  try {
-    dataLelang = JSON.parse(fs.readFileSync(fileRekap, 'utf8'));
-  } catch (e) {
-    return { found: false, reason: 'no_file' };
-  }
+  const dataLelang = getDaftarPemenangTerbaru();
+  if (dataLelang.length === 0) return { found: false, reason: 'no_file' };
 
   const cleanName = rawUsername.replace(/^@/, '').trim();
   const targetLower = cleanName.toLowerCase();
@@ -394,12 +402,23 @@ _Catatan: Tarif dihitung per 1 kg._`
               return;
             }
 
+            // Cek apakah di pesan atau state sebelumnya sudah ada Nama TikTok
+            const detectedTiktok = ekstrakUsernameTiktok(teks) || current.username || '';
+            let namaTiktokFinal = '-';
+            if (detectedTiktok) {
+              const cocok = cariNamaMirip(detectedTiktok);
+              namaTiktokFinal = cocok ? cocok.nama : detectedTiktok;
+              current.username = namaTiktokFinal;
+              userState.set(pengirim, current);
+            }
+
             // Alamat sudah lengkap -> hapus draft & langsung cek ongkir J&T
             draftAlamat.delete(pengirim);
             const queryTujuan = `${hasilAi.kecamatan} ${hasilAi.kota}`.trim();
             const ongkir = await cekOngkirJnt(queryTujuan, 1000);
             let balasan =
 `Alamat sudah kami rapikan:
+Nama TikTok: *${namaTiktokFinal}*
 Nama: *${hasilAi.nama || '-'}*
 HP: ${hasilAi.no_hp || '-'}
 Alamat: ${hasilAi.alamat_lengkap || '-'}
