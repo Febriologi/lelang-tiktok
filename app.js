@@ -89,7 +89,8 @@ function pushWinnerWithLot() {
       lot: lotState.currentLot || '1',
       supplier: lotState.currentSupplier || '',
       title: auction.title,
-      winner: auction.highestBidder,
+      winner: auction.highestBidderId || auction.leaderId || auction.highestBidder,
+      nick: auction.highestBidder,
       amount: auction.highestBid,
       time: timeStr
     });
@@ -227,6 +228,7 @@ function processComment(uniqueId, nickname, commentText) {
 
   auction.highestBid = val;
   auction.highestBidder = displayUser;
+  auction.highestBidderId = typeof rawUniqueId !== "undefined" ? rawUniqueId : (typeof uniqueId !== "undefined" ? String(uniqueId).replace(/^@/, "").trim() : auction.leaderId || displayUser);
   auction.allowedUsers[userKey] = displayUser;
   const timeStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 
