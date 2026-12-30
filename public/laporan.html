@@ -167,7 +167,14 @@
           '<td>' + (i + 1) + '</td>' +
           '<td>' + (r.item.lot || '-') + '</td>' +
           '<td>' + r.sup + '</td>' +
-          '<td>' + (r.item.winner || r.item.user || '-') + '</td>' +
+          (() => {
+            const uid = (r.item.winner || r.item.user || '-').replace(/^@/, '');
+            const nick = (r.item.nick || r.item.nickname || '').trim();
+            if (nick && uid !== '-' && nick.toLowerCase() !== uid.toLowerCase()) {
+              return '<td><b>' + nick + '</b><br><span style="font-size:11px;opacity:0.7">@' + uid + '</span></td>';
+            }
+            return '<td>' + uid + '</td>';
+          })() +
           '<td>' + rupiah(harga) + '</td>' +
           '<td><select class="status-select" onchange="ubahStatus(' + r.idx + ', this.value)">' +
             ['Pending', 'Lunas', 'Cancel'].map(s =>
@@ -192,7 +199,10 @@
       const detail = rows.map((r, i) => {
         const h = ((Number(r.item.amount ?? r.item.harga ?? r.item.price ?? r.item.nominal ?? r.item.bid ?? r.item.total ?? 0) > 0 && Number(r.item.amount ?? r.item.harga ?? r.item.price ?? r.item.nominal ?? r.item.bid ?? r.item.total ?? 0) < 1000) ? Number(r.item.amount ?? r.item.harga ?? r.item.price ?? r.item.nominal ?? r.item.bid ?? r.item.total ?? 0) * 1000 : Number(r.item.amount ?? r.item.harga ?? r.item.price ?? r.item.nominal ?? r.item.bid ?? r.item.total ?? 0));
         omzet += h;
-        return (i + 1) + '. ' + (r.item.lot || 'Lot') + ' (' + (r.item.winner || r.item.user || '-') + ') - ' + rupiah(h) + ' [' + r.status + ']';
+        const _uid = (r.item.winner || r.item.user || '-').replace(/^@/, '');
+        const _nick = (r.item.nick || r.item.nickname || '').trim();
+        const _labelNama = (_nick && _uid !== '-' && _nick.toLowerCase() !== _uid.toLowerCase()) ? (_nick + ' @' + _uid) : _uid;
+        return (i + 1) + '. ' + (r.item.lot || 'Lot') + ' (' + _labelNama + ') - ' + rupiah(h) + ' [' + r.status + ']';
       }).join('\n');
 
       const komisi = Math.round(omzet * (pct / 100));
