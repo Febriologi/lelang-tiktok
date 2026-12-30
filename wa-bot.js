@@ -376,6 +376,23 @@ async function startWaBot() {
       ).trim();
       const lower = teks.toLowerCase();
 
+      // Cek jika user sedang membalas pilihan angka (1, 2, dst.) untuk nama kembar
+      if (pilihanAkunPending[pengirim] && /^\d+$/.test(teks)) {
+        const idxPilih = parseInt(teks, 10) - 1;
+        const listPilih = pilihanAkunPending[pengirim];
+        if (listPilih[idxPilih]) {
+          const akunTerpilih = listPilih[idxPilih];
+          delete pilihanAkunPending[pengirim];
+          const hasilPilih = buatRincianTagihan(akunTerpilih.user);
+          if (hasilPilih && hasilPilih.found && hasilPilih.text) {
+            await sock.sendMessage(pengirim, { text: hasilPilih.text });
+          } else {
+            await sock.sendMessage(pengirim, { text: 'Maaf, data akun tersebut tidak ditemukan.' });
+          }
+          return;
+        }
+      }
+
       const now = Date.now();
       let current = userState.get(pengirim) || { stage: 'IDLE', username: '', lastPromptAt: 0, lastRemindAt: 0 };
 
