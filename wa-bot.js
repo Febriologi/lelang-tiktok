@@ -67,11 +67,19 @@ function getDaftarPemenangTerbaru() {
         ? (Array.isArray(json) && json[0] && Array.isArray(json[0].items) ? json[0].items : [])
         : (Array.isArray(json) ? json : []);
       if (list.length > 0) {
-        return list.map(item => ({
-          user: item.user || item.username || item.winner || item.name || '',
-          lot: item.lot || item.label || (item.lotNo ? 'Lot ' + item.lotNo : 'Lot'),
-          harga: Number(item.harga || item.price || item.bid || item.nominal || item.amount || 0)
-        }));
+        return list.map(item => {
+          const rawLot = String(item.lot || item.label || item.lotNo || '').trim();
+          const lotLabel = rawLot
+            ? (/^lot\b/i.test(rawLot) ? rawLot : 'Lot ' + rawLot)
+            : 'Lot';
+          const rawHarga = Number(item.harga || item.price || item.bid || item.nominal || item.amount || 0);
+          const hargaAsli = (rawHarga > 0 && rawHarga < 1000) ? rawHarga * 1000 : rawHarga;
+          return {
+            user: item.user || item.username || item.winner || item.name || '',
+            lot: lotLabel,
+            harga: hargaAsli
+          };
+        });
       }
     } catch (e) {}
   }
@@ -266,7 +274,7 @@ function buatRincianTagihan(rawUsername, infoOngkirObj = null) {
   const rincian = menang.map((m, i) => {
     const harga = Number(m.harga || 0);
     total += harga;
-    return `${i + 1}. ${m.lot || 'Lot'} - Rp${harga.toLocaleString('id-ID')}`;
+    const _l = String(m.lot || '').trim(); const _lot = _l ? (/^lot\b/i.test(_l) ? _l : 'Lot ' + _l) : 'Lot'; return `${i + 1}. ${_lot} - Rp${harga.toLocaleString('id-ID')}`;
   }).join('\n');
 
   let bagianOngkir = `_(Belum termasuk ongkir dari Salatiga — admin akan segera info total akhir & rekening pembayaran)_`;
@@ -431,9 +439,13 @@ _Catatan: Tarif dihitung per 1 kg._`
             // Cek apakah di pesan atau state sebelumnya sudah ada Nama TikTok
             const detectedTiktok = ekstrakUsernameTiktok(teks) || current.username || '';
             let namaTiktokFinal = '-';
+            let infoCocok = '';
             if (detectedTiktok) {
               const cocok = cariNamaMirip(detectedTiktok);
               namaTiktokFinal = cocok ? cocok.nama : detectedTiktok;
+              if (cocok && cocok.mirip && normalisasiNama(detectedTiktok) !== normalisasiNama(cocok.nama)) {
+                infoCocok = ` _(cocok otomatis dari "${detectedTiktok}")_`;
+              }
               current.username = namaTiktokFinal;
               userState.set(pengirim, current);
             }
@@ -444,7 +456,7 @@ _Catatan: Tarif dihitung per 1 kg._`
             const ongkir = await cekOngkirJnt(queryTujuan, 1000);
             let balasan =
 `Alamat sudah kami rapikan:
-Nama TikTok: *${namaTiktokFinal}*
+Nama TikTok: *${namaTiktokFinal}*${infoCocok}
 Nama: *${hasilAi.nama || '-'}*
 HP: ${hasilAi.no_hp || '-'}
 Alamat: ${hasilAi.alamat_lengkap || '-'}
@@ -461,7 +473,7 @@ Kota/Kab: ${hasilAi.kota}`;
                 return dbNorm === tNorm || (dbNorm.length >= 4 && dbNorm.includes(tNorm));
               });
               if (menang.length > 0) {
-                const rincianLot = menang.map((m, i) => {
+                const rincianLot = menang.sort((a,b) => (parseInt(String(a.lot).replace(/\D/g,''))||0) - (parseInt(String(b.lot).replace(/\D/g,''))||0)).map((m, i) => {
                   const h = Number(m.harga || 0);
                   totalIkan += h;
                   return `${i + 1}. ${m.lot || 'Lot'} - Rp${h.toLocaleString('id-ID')}`;
