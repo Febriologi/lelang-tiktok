@@ -3482,6 +3482,18 @@ app.post('/api/arsip/simpan', (req, res) => {
   res.json({ ok: true, id: entry.id, name: entry.name, count: entry.count });
 });
 
+app.post('/api/arsip/pulihkan', (req, res) => {
+  const id = req.body && req.body.id;
+  if (!id) return res.status(400).json({ ok: false, error: 'ID arsip tidak valid.' });
+  const list = loadArchives();
+  const found = list.find(x => x.id === id);
+  if (!found) return res.status(404).json({ ok: false, error: 'Arsip tidak ditemukan.' });
+  winnerHistory = JSON.parse(JSON.stringify(found.items || []));
+  saveWinners();
+  broadcastState();
+  res.json({ ok: true, name: found.name, count: winnerHistory.length });
+});
+
 app.post('/api/arsip/hapus', (req, res) => {
   const id = req.body && req.body.id;
   if (!id) return res.status(400).json({ ok: false, error: 'ID arsip tidak valid.' });

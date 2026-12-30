@@ -48,6 +48,7 @@
         <select id="filterSesi" onchange="gantiSesi()" style="background:#0f172a;color:#fde047;border:1px solid rgba(250,204,21,.4);border-radius:6px;padding:6px 8px;font-weight:700;margin-right:6px">
       <option value="ACTIVE">Sesi Aktif (Berjalan)</option>
     </select>
+    <button id="btnPulihkanArsip" onclick="pulihkanArsipTerpilih()" style="display:none;background:#065f46;color:#a7f3d0;border:1px solid #10b981;border-radius:6px;padding:6px 9px;font-weight:700;cursor:pointer;margin-right:6px">Pulihkan ke Aktif</button>
     <button id="btnHapusArsip" onclick="hapusArsipTerpilih()" style="display:none;background:#7f1d1d;color:#fecaca;border:1px solid #ef4444;border-radius:6px;padding:6px 9px;font-weight:700;cursor:pointer;margin-right:6px">Hapus Arsip</button>
     <select id="filterSupplier"></select>
       </div>
@@ -237,15 +238,36 @@ async function gantiSesi() {
   const val = sel.value;
   if (val === 'ACTIVE') {
     if (btn) btn.style.display = 'none';
+    const bp = document.getElementById('btnPulihkanArsip'); if (bp) bp.style.display = 'none';
     const r = await fetch('/api/rekap?t=' + Date.now());
     allData = await r.json();
   } else {
     if (btn) btn.style.display = 'inline-block';
+    const bp = document.getElementById('btnPulihkanArsip'); if (bp) bp.style.display = 'inline-block';
     const found = __arsipList.find(a => a.id === val);
     allData = found ? (found.items || []) : [];
   }
   isiDropdownSupplier();
   if (typeof render === 'function') render();
+}
+async function pulihkanArsipTerpilih() {
+  const sel = document.getElementById('filterSesi');
+  if (!sel || sel.value === 'ACTIVE') return;
+  const found = __arsipList.find(a => a.id === sel.value);
+  if (!confirm('Pulihkan "' + (found ? found.name : '') + '" ke Sesi Aktif (menimpa data aktif saat ini)?')) return;
+  const res = await fetch('/api/arsip/pulihkan', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id: sel.value })
+  });
+  const d = await res.json();
+  if (d.ok) {
+    alert('Berhasil dipulihkan: ' + d.name + ' (' + d.count + ' lot).');
+    sel.value = 'ACTIVE';
+    await gantiSesi();
+  } else {
+    alert('Gagal memulihkan: ' + (d.error || 'Error'));
+  }
 }
 async function hapusArsipTerpilih() {
   const sel = document.getElementById('filterSesi');
