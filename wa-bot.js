@@ -447,6 +447,25 @@ Alamat: ${hasilAi.alamat_lengkap || '-'}
 Kecamatan: ${hasilAi.kecamatan}
 Kota/Kab: ${hasilAi.kota}`;
 
+            // Ambil rincian kemenangan jika nama TikTok sudah terdeteksi
+            let totalIkan = 0;
+            if (namaTiktokFinal && namaTiktokFinal !== '-') {
+              const dataLelang = getDaftarPemenangTerbaru();
+              const tNorm = normalisasiNama(namaTiktokFinal);
+              const menang = dataLelang.filter(item => {
+                const dbNorm = normalisasiNama(item.user);
+                return dbNorm === tNorm || (dbNorm.length >= 4 && dbNorm.includes(tNorm));
+              });
+              if (menang.length > 0) {
+                const rincianLot = menang.map((m, i) => {
+                  const h = Number(m.harga || 0);
+                  totalIkan += h;
+                  return `${i + 1}. ${m.lot || 'Lot'} - Rp${h.toLocaleString('id-ID')}`;
+                }).join('\n');
+                balasan += `\n\n*Rincian Lelang (${menang.length} lot):*\n${rincianLot}\n*Total Ikan: Rp${totalIkan.toLocaleString('id-ID')}*`;
+              }
+            }
+
             if (ongkir.ok) {
               balasan +=
 `
@@ -455,12 +474,17 @@ Estimasi Ongkir *J&T (${ongkir.service})* dari Salatiga (1 kg):
 Tujuan: *${ongkir.areaName}*
 Tarif: *Rp${ongkir.price.toLocaleString('id-ID')}*
 Estimasi: ${ongkir.etd}`;
+              if (totalIkan > 0) {
+                balasan += `\n\n*Total Akhir (Ikan + Ongkir): Rp${(totalIkan + ongkir.price).toLocaleString('id-ID')}*`;
+              }
             } else if (ongkir.reason === 'ambiguous') {
               const daftar = ongkir.options.map((o, i) => `${i + 1}. ${o}`).join('\n');
               balasan += `\n\nAda beberapa lokasi bernama *${hasilAi.kecamatan}*:\n${daftar}\n\nKetik nama kota lengkapnya ya Kak.`;
             } else {
               balasan += `\n\nOngkir J&T belum bisa dicek otomatis, admin akan bantu cek manual ya Kak.`;
             }
+
+            balasan += `\n\n_Admin akan segera cek ulang & kirimkan nomor rekening pembayaran ya Kak._`;
 
             const copasJnt = [
               hasilAi.nama || '',
@@ -476,6 +500,43 @@ Estimasi: ${ongkir.etd}`;
           }
         } catch (err) {
           console.error('Error AI ekstrak alamat:', err.message);
+        }
+      }
+
+      // 0.8. Trigger singkat: "tiktok <namatiktok>" -> simpan sesi & konfirmasi jumlah lot sementara
+      if (/^tiktok\s+/i.test(teks)) {
+        const rawName = teks.replace(/^tiktok\s+/i, '').replace(/^@/, '').trim();
+        if (rawName) {
+          const cocok = cariNamaMirip(rawName);
+          const finalName = cocok ? cocok.nama : rawName;
+          current.username = finalName;
+          current.stage = 'MENUNGGU_DATA';
+          current.lastPromptAt = now;
+          userState.set(pengirim, current);
+
+          const dataLelang = getDaftarPemenangTerbaru();
+          const tNorm = normalisasiNama(finalName);
+          const menang = dataLelang.filter(item => {
+            const dbNorm = normalisasiNama(item.user);
+            return dbNorm === tNorm || (dbNorm.length >= 4 && dbNorm.includes(tNorm));
+          });
+
+          if (menang.length > 0) {
+            const totalIkan = menang.reduce((s, m) => s + Number(m.harga || 0), 0);
+            await sock.sendMessage(pengirim, {
+              text:
+`Halo Kak *${finalName}*! Data menang ditemukan (*${menang.length} lot* | *Rp${totalIkan.toLocaleString('id-ID')}*).
+
+Lanjut kirim *Nama Penerima, No HP, dan Alamat Lengkap (Kec/Kota)* ya Kak agar kami hitung total akhir beserta ongkir J&T dari Salatiga.`
+            });
+          } else {
+            await sock.sendMessage(pengirim, {
+              text:
+`Halo Kak *${finalName}*, nama belum ditemukan otomatis di rekap terakhir.
+Tetap lanjut kirim *Nama Penerima, No HP, dan Alamat Lengkap (Kec/Kota)* ya Kak agar nanti dibantu cek manual oleh admin.`
+            });
+          }
+          return;
         }
       }
 
