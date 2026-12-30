@@ -76,6 +76,7 @@ function getDaftarPemenangTerbaru() {
           const hargaAsli = (rawHarga > 0 && rawHarga < 1000) ? rawHarga * 1000 : rawHarga;
           return {
             user: item.user || item.username || item.winner || item.name || '',
+            nick: item.nick || item.nickname || '',
             lot: lotLabel,
             harga: hargaAsli
           };
@@ -92,7 +93,7 @@ function cariNamaMirip(input) {
   const data = getDaftarPemenangTerbaru();
   if (data.length === 0) return null;
 
-  const daftarUnik = [...new Set(data.map((d) => String(d.user || d.username || d.name || '').replace(/^@/, '').trim()).filter(Boolean))];
+  const daftarUnik = [...new Set(data.flatMap((d) => [d.user, d.nick, d.username, d.name]).filter(Boolean).map((n) => String(n).replace(/^@/, '').trim()).filter(Boolean))];
   if (daftarUnik.length === 0) return null;
 
   // 1. Cek cocok persis dulu
