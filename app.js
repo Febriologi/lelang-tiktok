@@ -113,7 +113,7 @@ let auction = {
   isClosed: true,
   sniperActive: false,
   highestBid: 0,
-  highestBidder: '-',
+  highestBidder: '-', highestBidderId: (typeof auction !== "undefined" && auction.leaderId) ? auction.leaderId : "",
   bids: [],
   allowedUsers: {}
 };
@@ -2473,7 +2473,15 @@ socket.on('auction_state', s => {
   document.getElementById('uTime').textContent = s.timeLeft ;
   document.getElementById('uSnpSub').textContent = '' + s.sniperDuration ;
   document.getElementById('uWin').textContent = s.highestBidder;
-  document.getElementById('uAmt').textContent = s.highestBid;
+  var _uAmtEl = document.getElementById('uAmt');
+  _uAmtEl.textContent = s.highestBid;
+  var _uid = (s.highestBidderId || s.leaderId || '').replace(/^@/, '').trim();
+  var _nick = (s.highestBidder || '').trim();
+  if (_uid && _nick && _nick !== '-' && _uid.toLowerCase() !== _nick.toLowerCase()) {
+    _uAmtEl.dataset.uid = _uid;
+  } else {
+    _uAmtEl.dataset.uid = '';
+  }
 
   const sm = document.getElementById('uSnpMode');
   if (s.sniperMode === 'free') {
@@ -2599,6 +2607,8 @@ socket.on('auction_state', s => {
     var uAmt = document.getElementById('uAmt');
     var nama = uWin ? uWin.textContent.trim() : '-';
     var amt = uAmt ? uAmt.textContent.trim() : '0';
+    var uidTag = (uAmt && uAmt.dataset && uAmt.dataset.uid) ? ' <span style="font-size:0.6em;opacity:0.75;font-weight:500">@' + uAmt.dataset.uid + '</span>' : '';
+    amt = amt + uidTag;
     var nextHtml = (!nama || nama === '-')
       ? '<span style="opacity:.7;font-weight:500">- 0</span>'
       : (nama + ' <b>' + amt + '</b>');
