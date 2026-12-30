@@ -2075,7 +2075,7 @@ body.overlay-mode .ov-chat {
       <div style="display:flex;gap:5px">
         <button id="btnCopyAll" class="btn-sm" onclick="copyAllWinners()">Salin Semua</button>
         <button class="btn-sm" style="color:#6ee7b7" onclick="exportWinnersCSV()">Export CSV</button>
-        <button class="btn-sm" style="color:#fca5a5" onclick="socket.emit('clear_winners')">Hapus</button>
+        <button class="btn-sm" style="color:#fca5a5" onclick="safeClearWinners()">Hapus</button>
       </div>
     </div>
     <div class="feed" id="uWinners" style="grid-template-columns:1fr;max-height:140px">
@@ -2167,6 +2167,15 @@ function exportWinnersCSV(){
   a.click();
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
+}
+
+function safeClearWinners(){
+  if (!latestState || !latestState.winnerHistory || !latestState.winnerHistory.length) {
+    return alert('Tidak ada data pemenang untuk dihapus.');
+  }
+  const jawab = prompt('PERINGATAN: Semua riwayat pemenang sesi ini akan dikosongkan!\n\nKetik HAPUS (huruf besar) untuk konfirmasi:');
+  if (jawab !== 'HAPUS') return alert('Dibatalkan. Data pemenang tetap aman.');
+  socket.emit('clear_winners');
 }
 
 function copyAllWinners(){
@@ -3394,55 +3403,7 @@ body.overlay-mode .ov-chat {
   });
 })();
 </script>
-<script>
-// === SAMBUNGKAN TOMBOL BAWAAN EXPORT CSV & HAPUS KE rekap-store.js ===
-(function() {
-  if (location.search.includes('overlay=1')) return;
-  document.addEventListener('DOMContentLoaded', function() {
-    var buttons = document.querySelectorAll('button');
-    buttons.forEach(function(btn) {
-      var label = (btn.textContent || '').trim().toLowerCase();
 
-      // Sambungkan tombol Export CSV bawaan
-      if (label === 'export csv') {
-        var newCsvBtn = btn.cloneNode(true);
-        btn.parentNode.replaceChild(newCsvBtn, btn);
-        newCsvBtn.addEventListener('click', function(e) {
-          e.preventDefault();
-          e.stopPropagation();
-          window.location.href = '/api/rekap/export';
-        });
-      }
-
-      // Sambungkan tombol Hapus bawaan dengan konfirmasi ganda
-      if (label === 'hapus') {
-        var newDelBtn = btn.cloneNode(true);
-        btn.parentNode.replaceChild(newDelBtn, btn);
-        newDelBtn.addEventListener('click', function(e) {
-          e.preventDefault();
-          e.stopPropagation();
-          var jawab = prompt('PERINGATAN: Semua data pemenang di rekap.json akan dikosongkan!\n\nKetik HAPUS (huruf besar) untuk konfirmasi:');
-          if (jawab !== 'HAPUS') {
-            alert('Dibatalkan. Data pemenang tetap aman.');
-            return;
-          }
-          fetch('/api/rekap/clear', { method: 'POST' })
-            .then(function(r) { return r.json(); })
-            .then(function(d) {
-              if (d.ok) {
-                alert('Berhasil! Data rekap pemenang sudah dikosongkan.');
-                location.reload();
-              } else {
-                alert('Gagal menghapus: ' + (d.error || 'Error'));
-              }
-            })
-            .catch(function() { alert('Gagal terhubung ke server.'); });
-        });
-      }
-    });
-  });
-})();
-</script>
 </body>
 </html>`);
 });
