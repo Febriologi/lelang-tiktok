@@ -213,7 +213,8 @@ function processComment(uniqueId, nickname, commentText) {
   if (isNaN(val) || val < 0) return;
 
   const userKey = String(uniqueId || nickname).toLowerCase().trim();
-  const displayUser = uniqueId || nickname;
+  const rawUniqueId = String(uniqueId || nickname).replace(/^@/, "").trim();
+  const displayUser = nickname || uniqueId;
 
   if (auction.sniperActive && auction.sniperMode !== 'free' && !auction.allowedUsers[userKey]) {
     console.log('[SNIPER TOLAK] @' + uniqueId + ' belum terekap');
