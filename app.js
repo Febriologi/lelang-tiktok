@@ -235,9 +235,7 @@ function processComment(uniqueId, nickname, commentText) {
   auction.bids.unshift({ user: displayUser, amount: val, time: timeStr });
   if (auction.bids.length > 50) auction.bids.pop();
 
-  if (auction.sniperActive) {
-    auction.timeLeft = auction.sniperDuration;
-  }
+  // Anti-snipe reset dimatikan: waktu sniper tetap jalan mundur normal
   console.log('[BID SAH] @' + uniqueId + ' -> ' + val);
       if (typeof io !== 'undefined') io.emit('bid_sah_chat', { uniqueId: uniqueId, val: val });
   broadcastState();
