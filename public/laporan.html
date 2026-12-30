@@ -244,6 +244,7 @@ async function gantiSesi() {
     const found = __arsipList.find(a => a.id === val);
     allData = found ? (found.items || []) : [];
   }
+  isiDropdownSupplier();
   if (typeof render === 'function') render();
 }
 async function hapusArsipTerpilih() {
@@ -262,6 +263,7 @@ async function hapusArsipTerpilih() {
   await gantiSesi();
 }
 setTimeout(muatDaftarArsip, 400);
+setTimeout(isiDropdownSupplier, 600);
 </script>
 </body>
 </html>
