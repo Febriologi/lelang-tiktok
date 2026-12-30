@@ -80,7 +80,7 @@ function cariNamaMirip(input) {
   const data = getDaftarPemenangTerbaru();
   if (data.length === 0) return null;
 
-  const daftarUnik = [...new Set(data.map((d) => String(d.user || '').replace(/^@/, '').trim()).filter(Boolean))];
+  const daftarUnik = [...new Set(data.map((d) => String(d.user || d.username || d.name || '').replace(/^@/, '').trim()).filter(Boolean))];
   if (daftarUnik.length === 0) return null;
 
   // 1. Cek cocok persis dulu
@@ -99,7 +99,7 @@ function cariNamaMirip(input) {
     if (jarak <= maxBeda && jarak < skorTerbaik) {
       skorTerbaik = jarak;
       terbaik = u;
-    } else if (!terbaik && (norm.startsWith(target) || target.startsWith(norm)) && Math.abs(norm.length - target.length) <= 3) {
+    } else if (!terbaik && target.length >= 4 && (norm.includes(target) || target.includes(norm) || norm.startsWith(target.slice(0, 4)))) {
       terbaik = u;
     }
   }
@@ -546,7 +546,7 @@ Tetap lanjut kirim *Nama Penerima, No HP, dan Alamat Lengkap (Kec/Kota)* ya Kak 
         let usernameDipakai = username;
         let catatanTypo = '';
         let hasil = buatRincianTagihan(usernameDipakai);
-        if (!hasil || (hasil.items && hasil.items.length === 0)) {
+        if (!hasil || !hasil.found) {
           const cocok = cariNamaMirip(usernameDipakai);
           if (cocok && cocok.mirip) {
             usernameDipakai = cocok.nama;
@@ -555,7 +555,7 @@ Tetap lanjut kirim *Nama Penerima, No HP, dan Alamat Lengkap (Kec/Kota)* ya Kak 
           }
         }
         if (hasil.found) {
-          await sock.sendMessage(pengirim, { text: hasil.text });
+          await sock.sendMessage(pengirim, { text: catatanTypo + hasil.text });
         } else {
           await sock.sendMessage(pengirim, {
             text: `Nama TikTok *${username}* belum ditemukan di rekap lelang terakhir. Tidak masalah Kak, admin akan bantu cek manual dari screenshot yang dikirim ya.`
