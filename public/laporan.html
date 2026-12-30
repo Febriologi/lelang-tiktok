@@ -155,14 +155,14 @@
       let omzet = 0;
       const tbody = document.getElementById('tbody');
       tbody.innerHTML = rows.map((r, i) => {
-        const harga = ((Number(r.amount ?? r.harga ?? r.price ?? r.nominal ?? r.bid ?? r.total ?? 0) > 0 && Number(r.amount ?? r.harga ?? r.price ?? r.nominal ?? r.bid ?? r.total ?? 0) < 1000) ? Number(r.amount ?? r.harga ?? r.price ?? r.nominal ?? r.bid ?? r.total ?? 0) * 1000 : Number(r.amount ?? r.harga ?? r.price ?? r.nominal ?? r.bid ?? r.total ?? 0));
+        const harga = ((Number(r.item.amount ?? r.item.harga ?? r.item.price ?? r.item.nominal ?? r.item.bid ?? r.item.total ?? 0) > 0 && Number(r.item.amount ?? r.item.harga ?? r.item.price ?? r.item.nominal ?? r.item.bid ?? r.item.total ?? 0) < 1000) ? Number(r.item.amount ?? r.item.harga ?? r.item.price ?? r.item.nominal ?? r.item.bid ?? r.item.total ?? 0) * 1000 : Number(r.item.amount ?? r.item.harga ?? r.item.price ?? r.item.nominal ?? r.item.bid ?? r.item.total ?? 0));
         if (r.status !== 'Cancel') omzet += harga;
         const cls = r.status === 'Cancel' ? 'row-cancel' : '';
         return '<tr class="' + cls + '">' +
           '<td>' + (i + 1) + '</td>' +
           '<td>' + (r.item.lot || '-') + '</td>' +
           '<td>' + r.sup + '</td>' +
-          '<td>' + (r.winner || r.user || '-') + '</td>' +
+          '<td>' + (r.item.winner || r.item.user || '-') + '</td>' +
           '<td>' + rupiah(harga) + '</td>' +
           '<td><select class="status-select" onchange="ubahStatus(' + r.idx + ', this.value)">' +
             ['Pending', 'Lunas', 'Cancel'].map(s =>
@@ -185,9 +185,9 @@
       const pct = Number(document.getElementById('komisiPct').value || 0);
       let omzet = 0;
       const detail = rows.map((r, i) => {
-        const h = ((Number(r.amount ?? r.harga ?? r.price ?? r.nominal ?? r.bid ?? r.total ?? 0) > 0 && Number(r.amount ?? r.harga ?? r.price ?? r.nominal ?? r.bid ?? r.total ?? 0) < 1000) ? Number(r.amount ?? r.harga ?? r.price ?? r.nominal ?? r.bid ?? r.total ?? 0) * 1000 : Number(r.amount ?? r.harga ?? r.price ?? r.nominal ?? r.bid ?? r.total ?? 0));
+        const h = ((Number(r.item.amount ?? r.item.harga ?? r.item.price ?? r.item.nominal ?? r.item.bid ?? r.item.total ?? 0) > 0 && Number(r.item.amount ?? r.item.harga ?? r.item.price ?? r.item.nominal ?? r.item.bid ?? r.item.total ?? 0) < 1000) ? Number(r.item.amount ?? r.item.harga ?? r.item.price ?? r.item.nominal ?? r.item.bid ?? r.item.total ?? 0) * 1000 : Number(r.item.amount ?? r.item.harga ?? r.item.price ?? r.item.nominal ?? r.item.bid ?? r.item.total ?? 0));
         omzet += h;
-        return (i + 1) + '. ' + (r.lot || 'Lot') + ' (' + (r.winner || r.user || '-') + ') - ' + rupiah(h) + ' [' + r.status + ']';
+        return (i + 1) + '. ' + (r.item.lot || 'Lot') + ' (' + (r.item.winner || r.item.user || '-') + ') - ' + rupiah(h) + ' [' + r.status + ']';
       }).join('\n');
 
       const komisi = Math.round(omzet * (pct / 100));
