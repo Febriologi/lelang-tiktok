@@ -581,22 +581,7 @@ Tetap lanjut kirim *Nama Penerima, No HP, dan Alamat Lengkap (Kec/Kota)* ya Kak 
         if (!username) return;
         let usernameDipakai = username;
         let catatanTypo = '';
-
-        // Cek jika user sedang membalas pilihan angka (1, 2, dst.) untuk nama kembar
-        if (pilihanAkunPending[pengirim] && /^\d+$/.test(String(teks || '').trim())) {
-          const idxPilih = parseInt(String(teks || '').trim(), 10) - 1;
-          const listPilih = pilihanAkunPending[pengirim];
-          if (listPilih[idxPilih]) {
-            const akunTerpilih = listPilih[idxPilih];
-            delete pilihanAkunPending[pengirim];
-            const hasilPilih = buatRincianTagihan(akunTerpilih.user);
-            if (hasilPilih && hasilPilih.found && hasilPilih.text) {
-              await sock.sendMessage(pengirim, { text: hasilPilih.text });
-            }
-            return;
-          }
-        }
-        let hasil = buatRincianTagihan(usernameDipakai);
+let hasil = buatRincianTagihan(usernameDipakai);
         if (!hasil || !hasil.found) {
           const cocok = cariNamaMirip(usernameDipakai);
           if (cocok && cocok.mirip) {
