@@ -455,7 +455,7 @@ async function fetchOverlayWinners() {
       return '<div style="font-size:10px;line-height:1.25;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px #000">' +
         (i + 1) + '. ' + nama + ' <b style="color:#fde047">' + nominal + '</b></div>';
     }).join('');
-    box.innerHTML = '<div class="ov-win-title">RIWAYAT PEMENANG</div>' + html;
+    box.innerHTML = '<div class="ov-win-title" style="margin-bottom:4px">RIWAYAT PEMENANG</div><div style="font-size:11px;line-height:1.25;display:flex;flex-direction:column;gap:2px;overflow:hidden">' + html + '</div>';
   } catch (e) {}
 }
 // polling fetchOverlayWinners dimatikan
@@ -1954,6 +1954,10 @@ body.overlay-mode .ov-chat {
   box-shadow: none !important;
   text-shadow: none !important;
 }
+
+/* === FIX RIWAYAT PEMENANG ANTI-TERPOTONG === */
+.ov-win-title { margin-bottom: 4px !important; line-height: 1.1 !important; }
+.ov-win-row, .ov-win-item { font-size: 11px !important; line-height: 1.25 !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; margin: 1px 0 !important; }
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;700;800;900&display=swap" rel="stylesheet">
