@@ -250,6 +250,8 @@ async function cekOngkirJnt(tujuanAlamat, beratGram = 1000) {
   }
 }
 
+const pilihanAkunPending = {};
+
 function buatRincianTagihan(rawUsername, infoOngkirObj = null) {
   const dataLelang = getDaftarPemenangTerbaru();
   if (dataLelang.length === 0) return { found: false, reason: 'no_file' };
@@ -579,6 +581,21 @@ Tetap lanjut kirim *Nama Penerima, No HP, dan Alamat Lengkap (Kec/Kota)* ya Kak 
         if (!username) return;
         let usernameDipakai = username;
         let catatanTypo = '';
+
+        // Cek jika user sedang membalas pilihan angka (1, 2, dst.) untuk nama kembar
+        if (pilihanAkunPending[pengirim] && /^\d+$/.test(String(teks || '').trim())) {
+          const idxPilih = parseInt(String(teks || '').trim(), 10) - 1;
+          const listPilih = pilihanAkunPending[pengirim];
+          if (listPilih[idxPilih]) {
+            const akunTerpilih = listPilih[idxPilih];
+            delete pilihanAkunPending[pengirim];
+            const hasilPilih = buatRincianTagihan(akunTerpilih.user);
+            if (hasilPilih && hasilPilih.found && hasilPilih.text) {
+              await sock.sendMessage(pengirim, { text: hasilPilih.text });
+            }
+            return;
+          }
+        }
         let hasil = buatRincianTagihan(usernameDipakai);
         if (!hasil || !hasil.found) {
           const cocok = cariNamaMirip(usernameDipakai);
@@ -587,6 +604,16 @@ Tetap lanjut kirim *Nama Penerima, No HP, dan Alamat Lengkap (Kec/Kota)* ya Kak 
             hasil = buatRincianTagihan(usernameDipakai);
             catatanTypo = `(Menampilkan data untuk *${usernameDipakai}* ? dikoreksi otomatis dari "${username}")\n\n`;
           }
+        }
+        if (hasil.found && hasil.multiple) {
+          pilihanAkunPending[pengirim] = hasil.pilihan;
+          const daftarTeks = hasil.pilihan.map((p, idx) =>
+            `${idx + 1}. *${p.nick}* (@${p.user}) ? ${p.lots}`
+          ).join('\n');
+          await sock.sendMessage(pengirim, {
+            text: `Ada beberapa akun TikTok dengan nama mirip:\n\n${daftarTeks}\n\nBalas dengan *angka* (misal: *1* atau *2*) sesuai akun Kakak ya!`
+          });
+          return;
         }
         if (hasil.found) {
           await sock.sendMessage(pengirim, { text: catatanTypo + hasil.text });
