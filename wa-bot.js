@@ -258,18 +258,35 @@ function buatRincianTagihan(rawUsername, infoOngkirObj = null) {
   const targetLower = cleanName.toLowerCase();
   const targetNorm = normalisasiNama(cleanName);
 
-  let menang = dataLelang.filter(item =>
-    String(item.user || '').toLowerCase().replace(/^@/, '').trim() === targetLower
-  );
+  let menang = dataLelang.filter(item => {
+    const u = String(item.user || '').toLowerCase().replace(/^@/, '').trim();
+    const n = String(item.nick || item.nickname || '').toLowerCase().trim();
+    return u === targetLower || (n && n === targetLower);
+  });
 
   if (menang.length === 0 && targetNorm.length >= 3) {
     menang = dataLelang.filter(item => {
-      const dbNorm = normalisasiNama(item.user);
-      return dbNorm === targetNorm || (dbNorm.length >= 4 && dbNorm.includes(targetNorm));
+      const uNorm = normalisasiNama(item.user);
+      const nNorm = normalisasiNama(item.nick || item.nickname || '');
+      return uNorm === targetNorm || nNorm === targetNorm ||
+        (uNorm.length >= 4 && uNorm.includes(targetNorm)) ||
+        (nNorm.length >= 4 && nNorm.includes(targetNorm));
     });
   }
 
   if (menang.length === 0) return { found: false, reason: 'not_found' };
+
+  // Cek jika ada lebih dari 1 uniqueId berbeda (nama/nickname kembar)
+  const uniqueIds = [...new Set(menang.map(m => String(m.user || '').replace(/^@/, '').trim()).filter(Boolean))];
+  if (uniqueIds.length > 1) {
+    const pilihan = uniqueIds.map(uid => {
+      const items = menang.filter(m => String(m.user || '').replace(/^@/, '').trim() === uid);
+      const nick = items[0].nick || items[0].nickname || uid;
+      const lots = items.map(m => 'Lot ' + (m.lot || '-')).join(', ');
+      return { user: uid, nick, lots, count: items.length };
+    });
+    return { found: true, multiple: true, pilihan };
+  }
 
   let total = 0;
   const rincian = menang.map((m, i) => {
