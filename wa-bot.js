@@ -161,8 +161,18 @@ async function cekOngkirJnt(tujuanAlamat, beratGram = 1000) {
       return { ok: false, reason: 'area_not_found' };
     }
 
-    // Jika lebih dari 1 kecamatan/kota berbeda, kembalikan daftar pilihan
-    if (list.length > 1) {
+    // Prioritaskan hasil yang paling cocok dengan kata kunci kecamatan + kota pembeli
+    const qLower = tujuanAlamat.toLowerCase();
+    const qWords = qLower.split(/\s+/).filter(w => w.length >= 3);
+    const exactMatch = list.find(item => {
+      const dist = String(item.district_name || '').toLowerCase();
+      const city = String(item.city_name || '').toLowerCase();
+      return dist && city && qLower.includes(dist) && qLower.includes(city);
+    });
+
+    let dest = exactMatch || null;
+
+    if (!dest && list.length > 1) {
       const opsiUnik = [];
       const seen = new Set();
       for (const item of list) {
@@ -173,11 +183,23 @@ async function cekOngkirJnt(tujuanAlamat, beratGram = 1000) {
         }
       }
       if (opsiUnik.length > 1) {
-        return { ok: false, reason: 'ambiguous', options: opsiUnik.slice(0, 5) };
+        // Coba skor kecocokan kata tertinggi dulu
+        let best = list[0];
+        let bestScore = -1;
+        for (const item of list) {
+          const text = `${item.district_name || ''} ${item.city_name || ''} ${item.province_name || ''}`.toLowerCase();
+          const score = qWords.reduce((s, w) => s + (text.includes(w) ? 1 : 0), 0);
+          if (score > bestScore) { bestScore = score; best = item; }
+        }
+        if (bestScore >= 2) {
+          dest = best;
+        } else {
+          return { ok: false, reason: 'ambiguous', options: opsiUnik.slice(0, 5) };
+        }
       }
     }
 
-    const dest = list[0];
+    if (!dest) dest = list[0];
 
     const body = new URLSearchParams({
       origin: String(originId),
