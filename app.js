@@ -381,6 +381,7 @@ io.on('connection', (socket) => {
     auction.bids = [];
     auction.highestBid = 0;
     auction.highestBidder = '-';
+    auction.highestBidderId = '';
     auction.sniperActive = false;
     auction.timeLeft = auction.mainDuration || 30;
     auction.isClosed = false;
@@ -396,9 +397,11 @@ io.on('connection', (socket) => {
     if (auction.bids.length > 0) {
       auction.highestBid = auction.bids[0].amount;
       auction.highestBidder = auction.bids[0].user;
+      auction.highestBidderId = auction.bids[0].uniqueId || auction.bids[0].user;
     } else {
       auction.highestBid = 0;
       auction.highestBidder = '-';
+    auction.highestBidderId = '';
     }
     broadcastState();
   });
@@ -418,6 +421,7 @@ io.on('connection', (socket) => {
     auction.timeLeft = auction.mainDuration;
     auction.highestBid = 0;
     auction.highestBidder = '-';
+    auction.highestBidderId = '';
     auction.bids = [];
     auction.allowedUsers = {};
     broadcastState();
