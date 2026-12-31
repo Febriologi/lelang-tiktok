@@ -4,6 +4,13 @@ const { Server } = require('socket.io');
 const { TikTokLiveConnection, SignConfig } = require('tiktok-live-connector');
 
 const app = express();
+
+// Rute eksplisit PWA agar tidak pernah 404
+const _pPath = require('path');
+app.use(express.static(_pPath.join(__dirname, 'public')));
+app.get('/manifest.json', (req, res) => res.sendFile(_pPath.join(__dirname, 'public', 'manifest.json')));
+app.get('/sw.js', (req, res) => res.sendFile(_pPath.join(__dirname, 'public', 'sw.js')));
+
 app.use(express.json());
 const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: '*' } });
