@@ -379,11 +379,13 @@ async function startWaBot() {
       // Cek jika user sedang membalas pilihan angka (1, 2, dst.) untuk nama kembar
       if (pilihanAkunPending[pengirim] && /^\d+$/.test(teks)) {
         const idxPilih = parseInt(teks, 10) - 1;
-        const listPilih = pilihanAkunPending[pengirim];
+        const pendingPilih = pilihanAkunPending[pengirim];
+        const listPilih = Array.isArray(pendingPilih) ? pendingPilih : (pendingPilih ? pendingPilih.list : []);
+        const ongkirTersimpan = (!Array.isArray(pendingPilih) && pendingPilih) ? (pendingPilih.ongkir || null) : null;
         if (listPilih[idxPilih]) {
           const akunTerpilih = listPilih[idxPilih];
           delete pilihanAkunPending[pengirim];
-          const hasilPilih = buatRincianTagihan(akunTerpilih.user, typeof ongkirTersimpan !== "undefined" ? ongkirTersimpan : 0);
+          const hasilPilih = buatRincianTagihan(akunTerpilih.user, ongkirTersimpan);
           if (hasilPilih && hasilPilih.found && hasilPilih.text) {
             await sock.sendMessage(pengirim, { text: hasilPilih.text });
           } else {
@@ -725,7 +727,7 @@ Ongkir: ${ongkir && ongkir.ok ? 'Rp' + ongkir.price.toLocaleString('id-ID') : 'C
         setTimeout(async () => {
           if (!isBotActive) return;
           if (hasil.found && hasil.multiple) {
-            pilihanAkunPending[pengirim] = hasil.pilihan;
+            pilihanAkunPending[pengirim] = { list: hasil.pilihan, ongkir: ongkir };
             const daftarTeks = hasil.pilihan.map((p, idx) =>
               `${idx + 1}. *${p.nick}* (@${p.user}) ? ${p.lots}`
             ).join('\n');
