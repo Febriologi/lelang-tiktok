@@ -782,7 +782,7 @@ Alamat Lengkap (Kec/Kota): `;
       }
 
       // 3. Pembeli mengirim balasan data lengkap -> hitung total ikan + cek ongkir Biteship
-      if (current.stage === 'MENUNGGU_DATA' && teks.length > 0) {
+      if ((current.stage === 'MENUNGGU_DATA' || current.stage === 'WELCOME_SENT') && teks.length > 0) {
         const username = ekstrakUsernameTiktok(teks);
         if (!username) return;
 
@@ -833,6 +833,24 @@ Ongkir: ${ongkir && ongkir.ok ? 'Rp' + ongkir.price.toLocaleString('id-ID') : 'C
         }, 1500);
 
         userState.set(pengirim, { stage: 'SELESAI', username: cleanName, lastPromptAt: now, lastRemindAt: now });
+        return;
+      }
+
+      // 4. Fallback chat di luar skenario (hanya 1x per 24 jam saat IDLE)
+      if (current.stage === 'IDLE' && !isImage && teks.length > 0) {
+        userState.set(pengirim, { stage: 'WELCOME_SENT', username: '', lastPromptAt: now, lastRemindAt: now });
+        const sapaanAwal =
+`Halo Kak! Selamat datang di *Kirana Molly* ??
+Untuk konfirmasi kemenangan lelang & hitung ongkir dari Salatiga, silakan balas dengan format berikut:
+
+Nama TikTok: 
+Nama Penerima: 
+No HP: 
+Alamat Lengkap (Kec/Kota): 
+
+_Jika ada pertanyaan lain di luar lelang, ditunggu ya, admin akan membalas langsung._`;
+        await sock.sendMessage(pengirim, { text: sapaanAwal });
+        return;
       }
     } catch (e) {
       console.error('Error proses pesan WA:', e.message);
