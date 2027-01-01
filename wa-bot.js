@@ -393,20 +393,42 @@ async function startWaBot() {
         } catch (e) {}
 
         if (lowerCmd === 'rekap') {
-          let totalLunas = 0, cLunas = 0, cPending = 0, cCancel = 0;
+          let totalLunas = 0, cLunas = 0, ekorLunas = 0;
+          let cPending = 0, ekorPending = 0, cCancel = 0;
+          const daftarLunas = [];
+
           for (const w of listWin) {
             const st = String(w.status || 'Pending').toLowerCase();
             const hrg = Number(w.amount || w.price || w.bid || 0);
-            if (st === 'lunas') { cLunas++; totalLunas += hrg; }
-            else if (st === 'cancel' || st === 'batal') { cCancel++; }
-            else { cPending++; }
+            const qty = Math.max(1, Number(w.qty || 1));
+            const rb = hrg >= 1000 ? Math.round(hrg / 1000) : hrg;
+            const lotName = w.lot || '-';
+            const uid = String(w.winner || w.uniqueId || '-').replace(/^@/, '');
+
+            if (st === 'lunas') {
+              cLunas++;
+              totalLunas += hrg;
+              ekorLunas += qty;
+              daftarLunas.push(`? ${lotName} ${rb}/${qty} ? @${uid} (Rp${hrg.toLocaleString('id-ID')})`);
+            } else if (st === 'cancel' || st === 'batal') {
+              cCancel++;
+            } else {
+              cPending++;
+              ekorPending += qty;
+            }
           }
-          const balasanRekap =
+
+          let balasanRekap =
 `*REKAP CEPAT LELANG*
 Total Data Lot: ${listWin.length}
-? Lunas: ${cLunas} lot (Rp${totalLunas.toLocaleString('id-ID')})
-? Pending: ${cPending} lot
+? Lunas: ${cLunas} lot (Rp${totalLunas.toLocaleString('id-ID')} | ${ekorLunas} ekor)
+? Pending: ${cPending} lot (${ekorPending} ekor)
 ? Cancel: ${cCancel} lot`;
+
+          if (daftarLunas.length > 0) {
+            balasanRekap += `\n\n*RINCIAN LUNAS:*\n` + daftarLunas.join('\n');
+          }
+
           await sock.sendMessage(pengirim, { text: balasanRekap });
           return;
         }
