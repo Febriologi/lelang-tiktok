@@ -159,6 +159,15 @@
         .filter(r => (sup === 'ALL' || r.sup === sup) && (st === 'ALL' || r.status === st));
     }
 
+    async function ubahStatusGrup(idxs, statusBaru) {
+      if (!statusBaru || !Array.isArray(idxs) || idxs.length === 0) return;
+      for (const idx of idxs) {
+        if (typeof ubahStatus === 'function') {
+          await ubahStatus(idx, statusBaru);
+        }
+      }
+    }
+
     function _getHargaItem(it) {
       const n = Number(it.amount ?? it.harga ?? it.price ?? it.nominal ?? it.bid ?? it.total ?? 0);
       return (n > 0 && n < 1000) ? n * 1000 : n;
@@ -198,7 +207,8 @@
               totalQty: 0,
               lots: [],
               sups: new Set(),
-              statuses: new Set()
+              statuses: new Set(),
+              idxs: []
             });
           }
           const g = mapWin.get(key);
@@ -207,6 +217,7 @@
           g.lots.push((r.item.lot || '-') + ' (' + rb + '/' + q + ')');
           g.sups.add(r.sup || getSupplier(r.item) || '-');
           g.statuses.add(r.status);
+          g.idxs.push(r.idx);
         }
         const tbody = document.getElementById('tbody');
         const listG = [...mapWin.values()];
@@ -219,7 +230,13 @@
             '<td>' + [...g.sups].join(', ') + '</td>' +
             '<td><strong>' + g.nick + '</strong><br><small style="color:#94a3b8">@' + g.uid + ' ? ' + totRb + '/' + g.totalQty + ' (' + g.totalQty + ' ekor)</small></td>' +
             '<td><strong>Rp' + g.totalHarga.toLocaleString('id-ID') + '</strong></td>' +
-            '<td>' + stText + '</td>' +
+            '<td><select class="status-select" onchange="ubahStatusGrup([' + g.idxs.join(',') + '], this.value)">' +
+            ['Pending', 'Lunas', 'Cancel'].map(s => {
+              const selected = (g.statuses.size === 1 && g.statuses.has(s)) ? ' selected' : '';
+              return '<option value="' + s + '"' + selected + '>' + s + '</option>';
+            }).join('') +
+            (g.statuses.size > 1 ? '<option value="" selected disabled>Campuran</option>' : '') +
+            '</select></td>' +
             '</tr>';
         }).join('');
         const omzetEl = document.getElementById('totOmzet');
