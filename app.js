@@ -2188,50 +2188,60 @@ function safeReset(){
 }
 
 
-function exportWinnersCSV() {
-  if (!winnerHistory || !winnerHistory.length) {
-    alert('Belum ada pemenang untuk diexport.');
-    return;
+async function exportWinnersCSV() {
+  try {
+    const res = await fetch('/api/rekap/list');
+    const json = await res.json();
+    const list = (json && Array.isArray(json.data)) ? json.data : [];
+    if (!list.length) {
+      alert('Belum ada pemenang untuk diexport.');
+      return;
+    }
+    const rows = [
+      ['No', 'Waktu', 'Lot', 'Suplier', 'Judul Lelang', 'UniqueId', 'Nick', 'Qty', 'Format', 'Nominal', 'Status']
+    ];
+    list.forEach((w, idx) => {
+      const waktu = String(w.time || w.waktu || w.tanggal || w.date || '').replace(/"/g, '""');
+      const lot = String(w.lot || '').replace(/"/g, '""');
+      const supMatch = lot.match(/-([A-Za-z0-9]+)$/);
+      const sup = String(w.supplier || w.suplier || (supMatch ? supMatch[1] : '')).replace(/"/g, '""');
+      const title = String(w.title || w.judul || '').replace(/"/g, '""');
+      const uid = String(w.winner || w.uniqueId || w.user || '').replace(/^@/, '').replace(/"/g, '""');
+      const nick = String(w.nick || w.nickname || uid).replace(/"/g, '""');
+      const qty = Math.max(1, Number(w.qty || 1));
+      const rawNom = Number(w.amount ?? w.harga ?? w.price ?? w.bid ?? 0);
+      const nom = (rawNom > 0 && rawNom < 1000) ? rawNom * 1000 : rawNom;
+      const rb = nom >= 1000 ? Math.round(nom / 1000) : nom;
+      const format = rb + '/' + qty;
+      const status = String(w.status || 'Pending').replace(/"/g, '""');
+      rows.push([
+        idx + 1,
+        '"' + waktu + '"',
+        '"' + lot + '"',
+        '"' + sup + '"',
+        '"' + title + '"',
+        '"' + uid + '"',
+        '"' + nick + '"',
+        qty,
+        '"' + format + '"',
+        nom,
+        '"' + status + '"'
+      ]);
+    });
+    const csvContent = rows.map(r => r.join(',')).join(String.fromCharCode(10));
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const tgl = new Date().toISOString().slice(0, 10);
+    a.href = url;
+    a.download = 'rekap-lelang-' + tgl + '.csv';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  } catch (err) {
+    alert('Gagal export CSV: ' + err.message);
   }
-  const rows = [
-    ['No', 'Waktu', 'Lot', 'Suplier', 'Judul Lelang', 'UniqueId', 'Nick', 'Qty', 'Format', 'Nominal']
-  ];
-  winnerHistory.forEach((w, idx) => {
-    const waktu = w.time || w.waktu || '';
-    const lot = String(w.lot || '').replace(/"/g, '""');
-    const sup = String(w.supplier || w.suplier || '').replace(/"/g, '""');
-    const title = String(w.title || w.judul || '').replace(/"/g, '""');
-    const uid = String(w.winner || w.uniqueId || w.user || '').replace(/^@/, '').replace(/"/g, '""');
-    const nick = String(w.nick || w.nickname || uid).replace(/"/g, '""');
-    const qty = Math.max(1, Number(w.qty || 1));
-    const rawNom = Number(w.amount ?? w.harga ?? w.price ?? w.bid ?? 0);
-    const nom = (rawNom > 0 && rawNom < 1000) ? rawNom * 1000 : rawNom;
-    const rb = nom >= 1000 ? Math.round(nom / 1000) : nom;
-    const format = rb + '/' + qty;
-    rows.push([
-      idx + 1,
-      waktu,
-      '"' + lot + '"',
-      '"' + sup + '"',
-      '"' + title + '"',
-      '"' + uid + '"',
-      '"' + nick + '"',
-      qty,
-      '"' + format + '"',
-      nom
-    ]);
-  });
-  const csvContent = rows.map(r => r.join(',')).join(String.fromCharCode(10));
-  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  const tgl = new Date().toISOString().slice(0, 10);
-  a.href = url;
-  a.download = 'rekap-lelang-' + tgl + '.csv';
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
 }
 
 function safeClearWinners(){
