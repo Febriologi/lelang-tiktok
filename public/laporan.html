@@ -34,17 +34,20 @@
     .col-check { width: 34px; text-align: center !important; }
     .col-check input { width: 16px; height: 16px; cursor: pointer; }
     table { width: 100%; border-collapse: collapse; background: #0d1b2a; border-radius: 10px; overflow: hidden; }
-    th, td { padding: 10px; text-align: left; border-bottom: 1px solid #1e293b; font-size: 13px; }
+    th, td { padding: 10px; text-align: left; border-bottom: 1px solid #1e293b; font-size: 13px; vertical-align: top; }
     th { background: #13253a; color: #94a3b8; }
     .status-select { padding: 4px 6px; font-size: 12px; }
+    .refund-input { margin-top: 4px; width: 105px; padding: 4px 6px; font-size: 11px; border: 1px solid #ef4444; background: #2a1215; color: #fecaca; border-radius: 4px; display: block; }
+    .refund-badge { display: block; font-size: 11px; color: #fca5a5; margin-top: 2px; font-weight: 600; }
     .row-cancel td { opacity: 0.45; text-decoration: line-through; }
-    .row-refund td { opacity: 0.7; color: #fca5a5; }
+    .row-refund-full td { opacity: 0.7; color: #fca5a5; }
     @media print {
       body { background: #fff; color: #000; padding: 0; }
-      .actions, .btn-reload, .controls, .bulk-bar, .col-check, .no-print { display: none !important; }
+      .actions, .btn-reload, .controls, .bulk-bar, .col-check, .no-print, .refund-input { display: none !important; }
       .card, table { background: #fff; border: 1px solid #ccc; color: #000; }
       th { background: #f1f5f9; color: #000; }
       select, input { border: none; background: transparent; color: #000; padding: 0; appearance: none; -webkit-appearance: none; }
+      .refund-badge { color: #b91c1c; }
     }
   </style>
 </head>
@@ -83,7 +86,7 @@
 
     <div class="summary">
       <div class="card">
-        <div class="lbl">Omzet (Selain Cancel & Refund)</div>
+        <div class="lbl">Omzet Bersih (Setelah Refund)</div>
         <div class="val" id="sumOmzet">Rp0</div>
       </div>
       <div class="card refund">
@@ -157,6 +160,24 @@
       return m ? m[1].toUpperCase() : 'UMUM';
     }
 
+    function _getHargaItem(it) {
+      const n = Number(it.amount ?? it.harga ?? it.price ?? it.nominal ?? it.bid ?? it.total ?? 0);
+      return (n > 0 && n < 1000) ? n * 1000 : n;
+    }
+
+    function _getQtyItem(it) {
+      return Math.max(1, Number(it.qty || 1));
+    }
+
+    // Jika status Refund: jika field refund diisi (>0), pakai nominal partial; jika 0/kosong, dianggap refund penuh.
+    function _getRefundItem(it) {
+      if ((it.status || 'Pending') !== 'Refund') return 0;
+      const h = _getHargaItem(it);
+      const r = Number(it.refund || 0);
+      if (r <= 0) return h;
+      return Math.min(r, h);
+    }
+
     async function muatData() {
       const res = await fetch('/api/rekap?t=' + Date.now());
       const json = await res.json();
@@ -177,10 +198,24 @@
     async function ubahStatus(idxAsli, statusBaru) {
       if (!statusBaru) return;
       allData[idxAsli].status = statusBaru;
+      if (statusBaru !== 'Refund') allData[idxAsli].refund = 0;
       await fetch('/api/rekap/update', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ index: idxAsli, status: statusBaru })
+        body: JSON.stringify({ index: idxAsli, status: statusBaru, refund: allData[idxAsli].refund || 0 })
+      });
+      render();
+    }
+
+    async function ubahRefund(idxAsli, val) {
+      const num = Math.max(0, Number(val || 0));
+      const harga = _getHargaItem(allData[idxAsli]);
+      allData[idxAsli].refund = Math.min(num, harga);
+      allData[idxAsli].status = 'Refund';
+      await fetch('/api/rekap/update', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ index: idxAsli, status: 'Refund', refund: allData[idxAsli].refund })
       });
       render();
     }
@@ -189,10 +224,11 @@
       if (!statusBaru || !Array.isArray(idxs) || idxs.length === 0) return;
       for (const idx of idxs) {
         allData[idx].status = statusBaru;
+        if (statusBaru !== 'Refund') allData[idx].refund = 0;
         await fetch('/api/rekap/update', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ index: idx, status: statusBaru })
+          body: JSON.stringify({ index: idx, status: statusBaru, refund: allData[idx].refund || 0 })
         });
       }
       render();
@@ -232,10 +268,11 @@
 
       for (const idx of idxs) {
         allData[idx].status = statusBaru;
+        if (statusBaru !== 'Refund') allData[idx].refund = 0;
         await fetch('/api/rekap/update', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ index: idx, status: statusBaru })
+          body: JSON.stringify({ index: idx, status: statusBaru, refund: allData[idx].refund || 0 })
         });
       }
       document.getElementById('bulkStatusSelect').value = '';
@@ -252,15 +289,6 @@
         .filter(r => (sup === 'ALL' || r.sup === sup) && (st === 'ALL' || r.status === st));
     }
 
-    function _getHargaItem(it) {
-      const n = Number(it.amount ?? it.harga ?? it.price ?? it.nominal ?? it.bid ?? it.total ?? 0);
-      return (n > 0 && n < 1000) ? n * 1000 : n;
-    }
-
-    function _getQtyItem(it) {
-      return Math.max(1, Number(it.qty || 1));
-    }
-
     function render() {
       const rows = getFiltered();
       const gabungMode = document.getElementById('chkGabungPemenang')?.checked;
@@ -271,13 +299,12 @@
       let omzet = 0;
       let totalRefund = 0;
       for (const r of rows) {
+        if (r.status === 'Cancel') continue;
         const h = _getHargaItem(r.item);
-        if (r.status === 'Refund') {
-          totalRefund += h;
-        } else if (r.status !== 'Cancel') {
-          omzet += h;
-          totalEkorAll += _getQtyItem(r.item);
-        }
+        const ref = _getRefundItem(r.item);
+        omzet += Math.max(0, h - ref);
+        totalRefund += ref;
+        totalEkorAll += _getQtyItem(r.item);
       }
       const lblEkor = document.getElementById('lblTotalEkor');
       if (lblEkor) lblEkor.textContent = 'Total Ikan: ' + totalEkorAll + ' ekor';
@@ -301,12 +328,14 @@
           const key = uid.toLowerCase();
           const h = _getHargaItem(r.item);
           const q = _getQtyItem(r.item);
+          const ref = _getRefundItem(r.item);
           const rb = h >= 1000 ? Math.round(h / 1000) : h;
           if (!mapWin.has(key)) {
             mapWin.set(key, {
               uid,
               nick: r.item.nick || uid,
               totalHarga: 0,
+              totalRefund: 0,
               totalQty: 0,
               lots: [],
               sups: new Set(),
@@ -316,10 +345,12 @@
           }
           const g = mapWin.get(key);
           if (r.status !== 'Cancel') {
-            g.totalHarga += h;
+            g.totalHarga += Math.max(0, h - ref);
+            g.totalRefund += ref;
             g.totalQty += q;
           }
-          g.lots.push((r.item.lot || '-') + ' (' + rb + '/' + q + ')');
+          const lotStr = (r.item.lot || '-') + ' (' + rb + '/' + q + ')' + (ref > 0 ? ' <span style="color:#fca5a5;font-size:11px">[Refund ' + rupiah(ref) + ']</span>' : '');
+          g.lots.push(lotStr);
           g.sups.add(r.sup || getSupplier(r.item) || '-');
           g.statuses.add(r.status);
           g.idxs.push(r.idx);
@@ -328,15 +359,16 @@
         tbody.innerHTML = listG.map((g, i) => {
           const totRb = g.totalHarga >= 1000 ? Math.round(g.totalHarga / 1000) : g.totalHarga;
           const allCancel = g.statuses.size === 1 && g.statuses.has('Cancel');
-          const allRefund = g.statuses.size === 1 && g.statuses.has('Refund');
-          const cls = allCancel ? 'row-cancel' : (allRefund ? 'row-refund' : '');
+          const allRefundFull = g.statuses.size === 1 && g.statuses.has('Refund') && g.totalHarga === 0;
+          const cls = allCancel ? 'row-cancel' : (allRefundFull ? 'row-refund-full' : '');
+          const refInfo = g.totalRefund > 0 ? '<span class="refund-badge">Refund: -' + rupiah(g.totalRefund) + '</span>' : '';
           return '<tr class="' + cls + '">' +
             '<td class="col-check no-print"><input type="checkbox" class="row-chk" data-idxs="' + g.idxs.join(',') + '" onchange="updateLabelTerpilih()" /></td>' +
             '<td>' + (i + 1) + '</td>' +
             '<td><strong>' + g.lots.join('<br>') + '</strong></td>' +
             '<td>' + [...g.sups].join(', ') + '</td>' +
             '<td><strong>' + g.nick + '</strong><br><small style="color:#94a3b8">@' + g.uid + ' • ' + totRb + '/' + g.totalQty + ' (' + g.totalQty + ' ekor)</small></td>' +
-            '<td><strong>' + rupiah(g.totalHarga) + '</strong></td>' +
+            '<td><strong>' + rupiah(g.totalHarga) + '</strong>' + refInfo + '</td>' +
             '<td><select class="status-select" onchange="ubahStatusGrup([' + g.idxs.join(',') + '], this.value)">' +
             DAFTAR_STATUS.map(s => {
               const selected = (g.statuses.size === 1 && g.statuses.has(s)) ? ' selected' : '';
@@ -352,12 +384,19 @@
 
       tbody.innerHTML = rows.map((r, i) => {
         const harga = _getHargaItem(r.item);
-        const cls = r.status === 'Cancel' ? 'row-cancel' : (r.status === 'Refund' ? 'row-refund' : '');
+        const ref = _getRefundItem(r.item);
+        const net = Math.max(0, harga - ref);
+        const cls = r.status === 'Cancel' ? 'row-cancel' : (r.status === 'Refund' && net === 0 ? 'row-refund-full' : '');
         const uid = (r.item.winner || r.item.user || '-').replace(/^@/, '');
         const nick = (r.item.nick || r.item.nickname || '').trim();
         const namaHtml = (nick && uid !== '-' && nick.toLowerCase() !== uid.toLowerCase())
           ? '<td><b>' + nick + '</b><br><span style="font-size:11px;opacity:0.7">@' + uid + '</span></td>'
           : '<td>' + uid + '</td>';
+
+        const refundInputHtml = r.status === 'Refund'
+          ? '<input type="number" class="refund-input no-print" placeholder="Nominal refund" value="' + (r.item.refund || ref) + '" min="0" max="' + harga + '" onchange="ubahRefund(' + r.idx + ', this.value)" />' +
+            '<span class="refund-badge">Refund: -' + rupiah(ref) + '</span>'
+          : '';
 
         return '<tr class="' + cls + '">' +
           '<td class="col-check no-print"><input type="checkbox" class="row-chk" data-idxs="' + r.idx + '" onchange="updateLabelTerpilih()" /></td>' +
@@ -365,12 +404,12 @@
           '<td>' + (r.item.lot || '-') + '</td>' +
           '<td>' + r.sup + '</td>' +
           namaHtml +
-          '<td>' + rupiah(harga) + '</td>' +
+          '<td><strong>' + rupiah(net) + '</strong>' + (ref > 0 ? '<br><small style="color:#94a3b8;text-decoration:line-through">' + rupiah(harga) + '</small>' : '') + '</td>' +
           '<td><select class="status-select" onchange="ubahStatus(' + r.idx + ', this.value)">' +
             DAFTAR_STATUS.map(s =>
               '<option value="' + s + '"' + (r.status === s ? ' selected' : '') + '>' + s + '</option>'
             ).join('') +
-          '</select></td>' +
+          '</select>' + refundInputHtml + '</td>' +
         '</tr>';
       }).join('') || '<tr><td colspan="7" style="text-align:center;color:#94a3b8;">Belum ada data.</td></tr>';
       updateLabelTerpilih();
@@ -385,12 +424,15 @@
       let totalRefund = 0;
       const detail = rows.map((r, i) => {
         const h = _getHargaItem(r.item);
-        if (r.status === 'Refund') totalRefund += h;
-        else omzet += h;
+        const ref = _getRefundItem(r.item);
+        const net = Math.max(0, h - ref);
+        omzet += net;
+        totalRefund += ref;
         const _uid = (r.item.winner || r.item.user || '-').replace(/^@/, '');
         const _nick = (r.item.nick || r.item.nickname || '').trim();
         const _labelNama = (_nick && _uid !== '-' && _nick.toLowerCase() !== _uid.toLowerCase()) ? (_nick + ' @' + _uid) : _uid;
-        return (i + 1) + '. ' + (r.item.lot || 'Lot') + ' (' + _labelNama + ') - ' + rupiah(h) + ' [' + r.status + ']';
+        const ketRefund = ref > 0 ? ' (Refund -' + rupiah(ref) + ')' : '';
+        return (i + 1) + '. ' + (r.item.lot || 'Lot') + ' (' + _labelNama + ') - ' + rupiah(net) + ' [' + r.status + ']' + ketRefund;
       }).join('\n');
 
       const komisi = Math.round(omzet * (pct / 100));
@@ -402,8 +444,8 @@
 'Tanggal: ' + tgl + '\n' +
 'Supplier: ' + sup + ' | Filter Status: ' + stFilter + '\n\n' +
 detail + '\n\n' +
-'Total Omzet (Selain Refund/Cancel): ' + rupiah(omzet) + '\n' +
-(totalRefund > 0 ? 'Catatan Refund: ' + rupiah(totalRefund) + '\n' : '') +
+'Total Omzet Bersih: ' + rupiah(omzet) + '\n' +
+(totalRefund > 0 ? 'Total Refund: -' + rupiah(totalRefund) + '\n' : '') +
 'Potongan Komisi (' + pct + '%): -' + rupiah(komisi) + '\n' +
 '*Bersih Diterima: ' + rupiah(bersih) + '*';
 
