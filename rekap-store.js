@@ -30,16 +30,21 @@ function clearRekap() {
 }
 
 function toCsv(data) {
-  const header = ['No', 'Tanggal', 'Lot', 'Username', 'Harga', 'Status'];
-  const rows = data.map((item, i) => {
-    const tgl = item.tanggal || item.date || '';
-    const lot = String(item.lot || '').replace(/"/g, '""');
-    const user = String(item.user || '').replace(/"/g, '""');
-    const harga = Number(item.harga || 0);
-    const status = String(item.status || '').replace(/"/g, '""');
-    return [i + 1, `"${tgl}"`, `"${lot}"`, `"${user}"`, harga, `"${status}"`].join(',');
-  });
-  return [header.join(','), ...rows].join('\n');
-}
+    const header = ['No', 'Tanggal', 'Lot', 'UniqueId', 'Nick', 'Qty', 'Format', 'Harga', 'Status'];
+    const rows = data.map((item, i) => {
+      const tgl = item.tanggal || item.date || '';
+      const lot = String(item.lot || '').replace(/"/g, '""');
+      const uid = String(item.winner || item.uniqueId || item.user || '').replace(/^@/, '').replace(/"/g, '""');
+      const nick = String(item.nick || item.nickname || uid).replace(/"/g, '""');
+      const qty = Math.max(1, Number(item.qty || 1));
+      const rawHarga = Number(item.amount ?? item.harga ?? item.price ?? item.bid ?? 0);
+      const harga = (rawHarga > 0 && rawHarga < 1000) ? rawHarga * 1000 : rawHarga;
+      const rb = harga >= 1000 ? Math.round(harga / 1000) : harga;
+      const format = rb + '/' + qty;
+      const status = String(item.status || '').replace(/"/g, '""');
+      return [i + 1, `"${tgl}"`, `"${lot}"`, `"${uid}"`, `"${nick}"`, qty, `"${format}"`, harga, `"${status}"`].join(',');
+    });
+    return [header.join(','), ...rows].join('\n');
+  }
 
 module.exports = { loadRekap, saveRekapSafe, clearRekap, toCsv };
