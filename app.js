@@ -54,6 +54,7 @@ function saveWinners() {
 
 let lotState = {
   currentLot: '1',
+  currentQty: 1,
   currentSupplier: 'KM',
   suppliers: ['KM'],
   autoIncrement: true
@@ -2031,12 +2032,16 @@ body.overlay-mode .ov-chat {
       <div class="sec">Kontrol Lelang</div>
       <button id="btnCopy" class="btn-sm" onclick="copyRecap()">Salin Rekap</button>
     </div>
-    <div style="display:grid;grid-template-columns:1fr auto 1fr;gap:6px;align-items:end;margin-bottom:6px;background:rgba(255,255,255,.04);padding:7px;border-radius:8px;border:1px solid rgba(250,204,21,.28)">
+    <div style="display:grid;grid-template-columns:1fr auto 0.7fr 1fr;gap:6px;align-items:end;margin-bottom:6px;background:rgba(255,255,255,.04);padding:7px;border-radius:8px;border:1px solid rgba(250,204,21,.28)">
       <div>
         <label style="color:#fde047">Nomor Lot</label>
         <input id="inLotNo" type="text" value="1" oninput="syncLotInput()" onchange="syncLotInput()" style="padding:6px 8px;font-weight:800">
       </div>
       <button type="button" class="btn" style="background:#334155;padding:7px 9px;font-size:11px" onclick="socket.emit('step_lot')">+1</button>
+      <div>
+        <label style="color:#fde047">Ekor</label>
+        <input id="inLotQty" type="number" min="1" value="1" oninput="syncQtyInput()" onchange="syncQtyInput()" style="padding:6px 8px;font-weight:800">
+      </div>
       <div>
         <label style="color:#fde047">Suplier</label>
         <select id="inSupSelect" onchange="syncSupSelect()" style="padding:6px 8px;font-weight:800"></select>
