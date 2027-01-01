@@ -377,10 +377,9 @@ async function startWaBot() {
       const lower = teks.toLowerCase();
 
       // === PERINTAH ADMIN: rekap & lunas ===
-      const ADMIN_NUMBERS = ['62822112234551']; // <-- Ganti dengan nomor WA admin (format 62...)
+      const ADMIN_NUMBERS = ['62822112234551', '49954949197874']; // <-- Ganti dengan nomor WA admin (format 62...)
       const pengirimNum = String(pengirim || '').replace(/@.*/, '').replace(/[^0-9]/g, '');
       const isAdmin = ADMIN_NUMBERS.includes(pengirimNum) || (msg.key && msg.key.fromMe);
-      if (/^(rekap|lunas\b)/i.test(teks)) console.log('[DEBUG ADMIN]', { pengirim, pengirimNum, isAdmin, fromMe: msg.key?.fromMe });
 
       if (isAdmin && /^(rekap|lunas\b)/i.test(teks)) {
         const lowerCmd = teks.toLowerCase().trim();
