@@ -304,6 +304,7 @@ function buatRincianTagihan(rawUsername, infoOngkirObj = null) {
 `Ongkir J&T (${infoOngkirObj.service}) ke *${infoOngkirObj.areaName}*: *Rp${infoOngkirObj.price.toLocaleString('id-ID')}* (Est: ${infoOngkirObj.etd})
 *Total Akhir (Ikan + Ongkir): Rp${totalAkhir.toLocaleString('id-ID')}*
 
+_Catatan: Ongkir dihitung per 1 kg. Jika ikan melebihi 1 kg, selisih ongkir akan dikonfirmasi admin saat kirim nomor rekening._
 _(Admin akan segera konfirmasi nomor rekening pembayaran)_`;
   }
 
@@ -381,7 +382,7 @@ async function startWaBot() {
       const pengirimNum = String(pengirim || '').replace(/@.*/, '').replace(/[^0-9]/g, '');
       const isAdmin = ADMIN_NUMBERS.includes(pengirimNum) || (msg.key && msg.key.fromMe);
 
-      if (isAdmin && /^(rekap|lunas\b)/i.test(teks)) {
+      if (isAdmin && /^(rekap|lunas\b|reset\b)/i.test(teks)) {
         const lowerCmd = teks.toLowerCase().trim();
         const winPath = require('path').join(__dirname, 'winners.json');
         let listWin = [];
@@ -430,6 +431,28 @@ Total Data Lot: ${listWin.length}
           }
 
           await sock.sendMessage(pengirim, { text: balasanRekap });
+          return;
+        }
+
+        if (lowerCmd.startsWith('reset')) {
+          const arg = teks.slice(5).trim().toLowerCase();
+          if (arg === 'all') {
+            userState.clear();
+            draftAlamat.clear();
+            Object.keys(pilihanAkunPending).forEach(k => delete pilihanAkunPending[k]);
+            await sock.sendMessage(pengirim, { text: '? Semua sesi pembeli berhasil di-reset ke IDLE.' });
+            return;
+          }
+          const num = arg.replace(/[^0-9]/g, '');
+          if (!num) {
+            await sock.sendMessage(pengirim, { text: 'Format: *reset 628123456789* atau *reset all*' });
+            return;
+          }
+          const jidTarget = num + '@s.whatsapp.net';
+          userState.delete(jidTarget);
+          draftAlamat.delete(jidTarget);
+          delete pilihanAkunPending[jidTarget];
+          await sock.sendMessage(pengirim, { text: `? Sesi *${num}* berhasil di-reset ke IDLE.` });
           return;
         }
 
@@ -623,7 +646,8 @@ Estimasi: ${ongkir.etd}`;
               balasan += `\n\nOngkir J&T belum bisa dicek otomatis, admin akan bantu cek manual ya Kak.`;
             }
 
-            balasan += `\n\n_Admin akan segera cek ulang & kirimkan nomor rekening pembayaran ya Kak._`;
+            balasan += `\n\n_Catatan: Ongkir dihitung per 1 kg. Jika ikan melebihi 1 kg, selisih ongkir akan dikonfirmasi admin saat kirim nomor rekening._
+_Admin akan segera cek ulang & kirimkan nomor rekening pembayaran ya Kak._`;
 
             const copasJnt = [
               hasilAi.nama || '',
