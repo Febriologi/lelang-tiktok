@@ -90,7 +90,7 @@
 
     <div style="display:flex;align-items:center;gap:12px;margin:10px 0;flex-wrap:wrap">
       <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-weight:700;font-size:13px;background:#1e293b;color:#fde047;padding:6px 12px;border-radius:8px;border:1px solid #334155">
-        <input id="chkGabungPemenang" type="checkbox" onchange="render()" style="width:auto;cursor:pointer">
+        <input id="chkGabungPemenang" type="checkbox" checked onchange="render()" style="width:auto;cursor:pointer">
         Satukan per Pemenang (format 50/2)
       </label>
       <span id="lblTotalEkor" style="font-size:13px;font-weight:700;color:#38bdf8"></span>
@@ -197,6 +197,7 @@
               totalHarga: 0,
               totalQty: 0,
               lots: [],
+              sups: new Set(),
               statuses: new Set()
             });
           }
@@ -204,6 +205,7 @@
           g.totalHarga += h;
           g.totalQty += q;
           g.lots.push((r.item.lot || '-') + ' (' + rb + '/' + q + ')');
+          g.sups.add(r.sup || getSupplier(r.item) || '-');
           g.statuses.add(r.status);
         }
         const tbody = document.getElementById('tbody');
@@ -214,8 +216,8 @@
           return '<tr>' +
             '<td>' + (i + 1) + '</td>' +
             '<td><strong>' + g.lots.join('<br>') + '</strong></td>' +
-            '<td><strong>' + g.nick + '</strong><br><small style="color:#94a3b8">@' + g.uid + '</small></td>' +
-            '<td><strong>' + totRb + '/' + g.totalQty + '</strong><br><small>' + g.totalQty + ' ekor</small></td>' +
+            '<td>' + [...g.sups].join(', ') + '</td>' +
+            '<td><strong>' + g.nick + '</strong><br><small style="color:#94a3b8">@' + g.uid + ' ? ' + totRb + '/' + g.totalQty + ' (' + g.totalQty + ' ekor)</small></td>' +
             '<td><strong>Rp' + g.totalHarga.toLocaleString('id-ID') + '</strong></td>' +
             '<td>' + stText + '</td>' +
             '</tr>';
