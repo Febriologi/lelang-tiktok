@@ -2188,18 +2188,37 @@ function safeReset(){
 }
 
 
-function exportWinnersCSV(){
-  if (!latestState || !latestState.winnerHistory || !latestState.winnerHistory.length) return;
-  const rows = [['No', 'Waktu', 'Lot', 'Suplier', 'Judul Lelang', 'Pemenang', 'Nominal']];
-  latestState.winnerHistory.slice().reverse().forEach((w, i) => {
+function exportWinnersCSV() {
+  if (!winnerHistory || !winnerHistory.length) {
+    alert('Belum ada pemenang untuk diexport.');
+    return;
+  }
+  const rows = [
+    ['No', 'Waktu', 'Lot', 'Suplier', 'Judul Lelang', 'UniqueId', 'Nick', 'Qty', 'Format', 'Nominal']
+  ];
+  winnerHistory.forEach((w, idx) => {
+    const waktu = w.time || w.waktu || '';
+    const lot = String(w.lot || '').replace(/"/g, '""');
+    const sup = String(w.supplier || w.suplier || '').replace(/"/g, '""');
+    const title = String(w.title || w.judul || '').replace(/"/g, '""');
+    const uid = String(w.winner || w.uniqueId || w.user || '').replace(/^@/, '').replace(/"/g, '""');
+    const nick = String(w.nick || w.nickname || uid).replace(/"/g, '""');
+    const qty = Math.max(1, Number(w.qty || 1));
+    const rawNom = Number(w.amount ?? w.harga ?? w.price ?? w.bid ?? 0);
+    const nom = (rawNom > 0 && rawNom < 1000) ? rawNom * 1000 : rawNom;
+    const rb = nom >= 1000 ? Math.round(nom / 1000) : nom;
+    const format = rb + '/' + qty;
     rows.push([
-      i + 1,
-      w.time || '-',
-      '"' + String(w.lot || '-').replace(/"/g, '""') + '"',
-      '"' + String(w.supplier || '-').replace(/"/g, '""') + '"',
-      '"' + String(w.title || '').replace(/"/g, '""') + '"',
-      '"' + String(w.winner || '').replace(/"/g, '""') + '"',
-      w.amount
+      idx + 1,
+      waktu,
+      '"' + lot + '"',
+      '"' + sup + '"',
+      '"' + title + '"',
+      '"' + uid + '"',
+      '"' + nick + '"',
+      qty,
+      '"' + format + '"',
+      nom
     ]);
   });
   const csvContent = rows.map(r => r.join(',')).join(String.fromCharCode(10));
