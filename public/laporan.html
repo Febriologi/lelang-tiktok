@@ -88,6 +88,13 @@
       <button class="btn-reload" onclick="muatData()">Refresh Data</button>
     </div>
 
+    <div style="display:flex;align-items:center;gap:12px;margin:10px 0;flex-wrap:wrap">
+      <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-weight:700;font-size:13px;background:#1e293b;color:#fde047;padding:6px 12px;border-radius:8px;border:1px solid #334155">
+        <input id="chkGabungPemenang" type="checkbox" onchange="render()" style="width:auto;cursor:pointer">
+        Satukan per Pemenang (format 50/2)
+      </label>
+      <span id="lblTotalEkor" style="font-size:13px;font-weight:700;color:#38bdf8"></span>
+    </div>
     <table>
       <thead>
         <tr>
@@ -152,8 +159,73 @@
         .filter(r => (sup === 'ALL' || r.sup === sup) && (st === 'ALL' || r.status === st));
     }
 
+    function _getHargaItem(it) {
+      const n = Number(it.amount ?? it.harga ?? it.price ?? it.nominal ?? it.bid ?? it.total ?? 0);
+      return (n > 0 && n < 1000) ? n * 1000 : n;
+    }
+    function _getQtyItem(it) {
+      return Math.max(1, Number(it.qty || 1));
+    }
+
     function render() {
       const rows = getFiltered();
+      const gabungMode = document.getElementById('chkGabungPemenang')?.checked;
+      let totalEkorAll = 0;
+      for (const r of rows) {
+        if (r.status !== 'Cancel') totalEkorAll += _getQtyItem(r.item);
+      }
+      const lblEkor = document.getElementById('lblTotalEkor');
+      if (lblEkor) lblEkor.textContent = 'Total Ikan: ' + totalEkorAll + ' ekor';
+
+      if (gabungMode) {
+        const pct = Math.max(0, Math.min(100, Number(document.getElementById('komisiPct').value || 0)));
+        document.getElementById('lblPct').textContent = pct;
+        const mapWin = new Map();
+        let omzet = 0;
+        for (const r of rows) {
+          if (r.status === 'Cancel') continue;
+          const uid = String(r.item.winner || r.item.user || '-').replace(/^@/, '');
+          const key = uid.toLowerCase();
+          const h = _getHargaItem(r.item);
+          const q = _getQtyItem(r.item);
+          const rb = h >= 1000 ? Math.round(h / 1000) : h;
+          omzet += h;
+          if (!mapWin.has(key)) {
+            mapWin.set(key, {
+              uid,
+              nick: r.item.nick || uid,
+              totalHarga: 0,
+              totalQty: 0,
+              lots: [],
+              statuses: new Set()
+            });
+          }
+          const g = mapWin.get(key);
+          g.totalHarga += h;
+          g.totalQty += q;
+          g.lots.push((r.item.lot || '-') + ' (' + rb + '/' + q + ')');
+          g.statuses.add(r.status);
+        }
+        const tbody = document.getElementById('tbody');
+        const listG = [...mapWin.values()];
+        tbody.innerHTML = listG.map((g, i) => {
+          const stText = [...g.statuses].join(', ');
+          const totRb = g.totalHarga >= 1000 ? Math.round(g.totalHarga / 1000) : g.totalHarga;
+          return '<tr>' +
+            '<td>' + (i + 1) + '</td>' +
+            '<td><strong>' + g.lots.join('<br>') + '</strong></td>' +
+            '<td><strong>' + g.nick + '</strong><br><small style="color:#94a3b8">@' + g.uid + '</small></td>' +
+            '<td><strong>' + totRb + '/' + g.totalQty + '</strong><br><small>' + g.totalQty + ' ekor</small></td>' +
+            '<td><strong>Rp' + g.totalHarga.toLocaleString('id-ID') + '</strong></td>' +
+            '<td>' + stText + '</td>' +
+            '</tr>';
+        }).join('');
+        const omzetEl = document.getElementById('totOmzet');
+        if (omzetEl) omzetEl.textContent = 'Rp' + omzet.toLocaleString('id-ID');
+        const komisiEl = document.getElementById('totKomisi');
+        if (komisiEl) komisiEl.textContent = 'Rp' + Math.round(omzet * pct / 100).toLocaleString('id-ID');
+        return;
+      }
       const pct = Math.max(0, Math.min(100, Number(document.getElementById('komisiPct').value || 0)));
       document.getElementById('lblPct').textContent = pct;
 
