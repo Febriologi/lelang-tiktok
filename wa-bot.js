@@ -376,6 +376,68 @@ async function startWaBot() {
       ).trim();
       const lower = teks.toLowerCase();
 
+      // === PERINTAH ADMIN: rekap & lunas ===
+      const ADMIN_NUMBERS = ['62822112234551']; // <-- Ganti dengan nomor WA admin (format 62...)
+      const pengirimNum = String(pengirim || '').replace(/@.*/, '').replace(/[^0-9]/g, '');
+      const isAdmin = ADMIN_NUMBERS.includes(pengirimNum) || (msg.key && msg.key.fromMe);
+
+      if (isAdmin && /^(rekap|lunas\b)/i.test(teks)) {
+        const lowerCmd = teks.toLowerCase().trim();
+        const winPath = require('path').join(__dirname, 'winners.json');
+        let listWin = [];
+        try {
+          if (fs.existsSync(winPath)) {
+            const raw = JSON.parse(fs.readFileSync(winPath, 'utf8'));
+            listWin = Array.isArray(raw) ? raw : (raw.winners || []);
+          }
+        } catch (e) {}
+
+        if (lowerCmd === 'rekap') {
+          let totalLunas = 0, cLunas = 0, cPending = 0, cCancel = 0;
+          for (const w of listWin) {
+            const st = String(w.status || 'Pending').toLowerCase();
+            const hrg = Number(w.amount || w.price || w.bid || 0);
+            if (st === 'lunas') { cLunas++; totalLunas += hrg; }
+            else if (st === 'cancel' || st === 'batal') { cCancel++; }
+            else { cPending++; }
+          }
+          const balasanRekap =
+`*REKAP CEPAT LELANG*
+Total Data Lot: ${listWin.length}
+? Lunas: ${cLunas} lot (Rp${totalLunas.toLocaleString('id-ID')})
+? Pending: ${cPending} lot
+? Cancel: ${cCancel} lot`;
+          await sock.sendMessage(pengirim, { text: balasanRekap });
+          return;
+        }
+
+        if (lowerCmd.startsWith('lunas ')) {
+          const target = teks.slice(6).trim().replace(/^@/, '').toLowerCase();
+          if (!target) {
+            await sock.sendMessage(pengirim, { text: 'Format: *lunas <no lot>* atau *lunas @uniqueId*' });
+            return;
+          }
+          let diubah = [];
+          for (const w of listWin) {
+            const lotStr = String(w.lot || '').toLowerCase();
+            const uidStr = String(w.winner || w.uniqueId || '').replace(/^@/, '').toLowerCase();
+            const cocokLot = lotStr && (lotStr === target || lotStr === 'lot-' + target || lotStr.startsWith('lot-' + target + '-'));
+            const cocokUid = uidStr && uidStr === target;
+            if (cocokLot || cocokUid) {
+              w.status = 'Lunas';
+              diubah.push(w.lot || uidStr);
+            }
+          }
+          if (diubah.length > 0) {
+            fs.writeFileSync(winPath, JSON.stringify(listWin, null, 2), 'utf8');
+            await sock.sendMessage(pengirim, { text: `? Berhasil diubah ke *Lunas* (${diubah.length} lot):\n${diubah.join(', ')}` });
+          } else {
+            await sock.sendMessage(pengirim, { text: `?? Tidak ditemukan lot/uniqueId yang cocok dengan "${target}".` });
+          }
+          return;
+        }
+      }
+
       // Cek jika user sedang membalas pilihan angka (1, 2, dst.) untuk nama kembar
       if (pilihanAkunPending[pengirim] && /^\d+$/.test(teks)) {
         const idxPilih = parseInt(teks, 10) - 1;
