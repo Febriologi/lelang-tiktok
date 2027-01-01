@@ -383,7 +383,7 @@ async function startWaBot() {
         if (listPilih[idxPilih]) {
           const akunTerpilih = listPilih[idxPilih];
           delete pilihanAkunPending[pengirim];
-          const hasilPilih = buatRincianTagihan(akunTerpilih.user);
+          const hasilPilih = buatRincianTagihan(akunTerpilih.user, typeof ongkirTersimpan !== "undefined" ? ongkirTersimpan : 0);
           if (hasilPilih && hasilPilih.found && hasilPilih.text) {
             await sock.sendMessage(pengirim, { text: hasilPilih.text });
           } else {
