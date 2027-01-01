@@ -2190,10 +2190,9 @@ function safeReset(){
 
 async function exportWinnersCSV() {
   try {
-    const res = await fetch('/api/rekap/list');
-    const json = await res.json();
-    const list = (json && Array.isArray(json.data)) ? json.data : [];
-    if (!list.length) {
+    const res = await fetch('/api/winners?t=' + Date.now());
+    const list = await res.json();
+    if (!Array.isArray(list) || !list.length) {
       alert('Belum ada pemenang untuk diexport.');
       return;
     }
@@ -3640,7 +3639,7 @@ try {
     res.json({ ok: true, count: rekapStore.loadRekap().length, data: rekapStore.loadRekap() });
   });
   app.get('/api/rekap/export', (req, res) => {
-    const data = rekapStore.loadRekap();
+    const rawRekap = rekapStore.loadRekap(); const data = (Array.isArray(rawRekap) && rawRekap.length) ? rawRekap : (typeof winnerHistory !== 'undefined' ? winnerHistory : []);
     const csv = rekapStore.toCsv(data);
     const tgl = new Date().toISOString().slice(0, 10);
     res.setHeader('Content-Type', 'text/csv; charset=utf-8');
