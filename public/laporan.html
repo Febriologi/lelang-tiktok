@@ -7,7 +7,7 @@
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { margin: 0; padding: 16px; background: #070f1a; color: #f1f5f9; }
-    .container { max-width: 900px; margin: 0 auto; }
+    .container { max-width: 960px; margin: 0 auto; }
     h1 { font-size: 20px; margin: 0 0 12px; color: #38bdf8; }
     .controls { display: flex; flex-wrap: wrap; gap: 10px; background: #0d1b2a; padding: 14px; border-radius: 10px; margin-bottom: 14px; }
     .control-group { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 130px; }
@@ -17,24 +17,34 @@
     .card { background: #0d1b2a; padding: 12px 14px; border-radius: 10px; border-left: 4px solid #38bdf8; }
     .card.komisi { border-left-color: #f59e0b; }
     .card.bersih { border-left-color: #10b981; }
+    .card.refund { border-left-color: #ef4444; }
     .card .lbl { font-size: 12px; color: #94a3b8; }
     .card .val { font-size: 18px; font-weight: 700; margin-top: 4px; }
-    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
     button { padding: 10px 14px; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 13px; }
     .btn-wa { background: #16a34a; color: #fff; }
     .btn-pdf { background: #2563eb; color: #fff; }
     .btn-reload { background: #334155; color: #fff; }
+    .btn-bulk { background: #0284c7; color: #fff; padding: 7px 12px; font-size: 12px; }
+    .bulk-bar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+      background: #13253a; border: 1px solid #334155; border-radius: 8px;
+      padding: 8px 12px; margin-bottom: 10px; font-size: 13px;
+    }
+    .col-check { width: 34px; text-align: center !important; }
+    .col-check input { width: 16px; height: 16px; cursor: pointer; }
     table { width: 100%; border-collapse: collapse; background: #0d1b2a; border-radius: 10px; overflow: hidden; }
     th, td { padding: 10px; text-align: left; border-bottom: 1px solid #1e293b; font-size: 13px; }
     th { background: #13253a; color: #94a3b8; }
     .status-select { padding: 4px 6px; font-size: 12px; }
     .row-cancel td { opacity: 0.45; text-decoration: line-through; }
+    .row-refund td { opacity: 0.7; color: #fca5a5; }
     @media print {
       body { background: #fff; color: #000; padding: 0; }
-      .actions, .btn-reload, .controls { display: none !important; }
-      .controls, .card, table { background: #fff; border: 1px solid #ccc; color: #000; }
+      .actions, .btn-reload, .controls, .bulk-bar, .col-check, .no-print { display: none !important; }
+      .card, table { background: #fff; border: 1px solid #ccc; color: #000; }
       th { background: #f1f5f9; color: #000; }
-      select, input { border: none; background: transparent; color: #000; padding: 0; }
+      select, input { border: none; background: transparent; color: #000; padding: 0; appearance: none; -webkit-appearance: none; }
     }
   </style>
 </head>
@@ -42,22 +52,26 @@
   <div class="container">
     <h1>Laporan Lelang - Kirana Molly</h1>
 
-    <div class="controls">
+    <div class="controls no-print">
       <div class="control-group">
-        <label>Filter Supplier</label>
-        <select id="filterSesi" onchange="gantiSesi()" style="background:#0f172a;color:#fde047;border:1px solid rgba(250,204,21,.4);border-radius:6px;padding:6px 8px;font-weight:700;margin-right:6px">
-      <option value="ACTIVE">Sesi Aktif (Berjalan)</option>
-    </select>
-    <button id="btnPulihkanArsip" onclick="pulihkanArsipTerpilih()" style="display:none;background:#065f46;color:#a7f3d0;border:1px solid #10b981;border-radius:6px;padding:6px 9px;font-weight:700;cursor:pointer;margin-right:6px">Pulihkan ke Aktif</button>
-    <button id="btnHapusArsip" onclick="hapusArsipTerpilih()" style="display:none;background:#7f1d1d;color:#fecaca;border:1px solid #ef4444;border-radius:6px;padding:6px 9px;font-weight:700;cursor:pointer;margin-right:6px">Hapus Arsip</button>
-    <select id="filterSupplier"></select>
+        <label>Filter Sesi & Supplier</label>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <select id="filterSesi" onchange="gantiSesi()" style="background:#0f172a;color:#fde047;border:1px solid rgba(250,204,21,.4);border-radius:6px;padding:6px 8px;font-weight:700;">
+            <option value="ACTIVE">Sesi Aktif (Berjalan)</option>
+          </select>
+          <button id="btnPulihkanArsip" onclick="pulihkanArsipTerpilih()" style="display:none;background:#065f46;color:#a7f3d0;border:1px solid #10b981;border-radius:6px;padding:6px 9px;font-weight:700;cursor:pointer;">Pulihkan ke Aktif</button>
+          <button id="btnHapusArsip" onclick="hapusArsipTerpilih()" style="display:none;background:#7f1d1d;color:#fecaca;border:1px solid #ef4444;border-radius:6px;padding:6px 9px;font-weight:700;cursor:pointer;">Hapus Arsip</button>
+        </div>
+        <select id="filterSupplier" style="margin-top:6px"></select>
       </div>
       <div class="control-group">
         <label>Filter Status</label>
         <select id="filterStatus">
           <option value="ALL">Semua Status</option>
-          <option value="Lunas">Lunas</option>
           <option value="Pending">Pending</option>
+          <option value="Lunas">Lunas</option>
+          <option value="Dikirim">Dikirim</option>
+          <option value="Refund">Refund</option>
           <option value="Cancel">Cancel</option>
         </select>
       </div>
@@ -69,8 +83,12 @@
 
     <div class="summary">
       <div class="card">
-        <div class="lbl">Omzet (Selain Cancel)</div>
+        <div class="lbl">Omzet (Selain Cancel & Refund)</div>
         <div class="val" id="sumOmzet">Rp0</div>
+      </div>
+      <div class="card refund">
+        <div class="lbl">Total Refund</div>
+        <div class="val" id="sumRefund">Rp0</div>
       </div>
       <div class="card komisi">
         <div class="lbl">Potongan Komisi (<span id="lblPct">10</span>%)</div>
@@ -82,22 +100,37 @@
       </div>
     </div>
 
-    <div class="actions">
+    <div class="actions no-print">
       <button class="btn-wa" onclick="salinWA()">Salin Laporan WA</button>
       <button class="btn-pdf" onclick="window.print()">Cetak / Simpan PDF</button>
       <button class="btn-reload" onclick="muatData()">Refresh Data</button>
     </div>
 
-    <div style="display:flex;align-items:center;gap:12px;margin:10px 0;flex-wrap:wrap">
+    <div class="no-print" style="display:flex;align-items:center;gap:12px;margin:10px 0;flex-wrap:wrap">
       <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-weight:700;font-size:13px;background:#1e293b;color:#fde047;padding:6px 12px;border-radius:8px;border:1px solid #334155">
         <input id="chkGabungPemenang" type="checkbox" checked onchange="render()" style="width:auto;cursor:pointer">
         Satukan per Pemenang (format 50/2)
       </label>
       <span id="lblTotalEkor" style="font-size:13px;font-weight:700;color:#38bdf8"></span>
     </div>
+
+    <div class="bulk-bar no-print">
+      <span style="font-weight:700;color:#fde047" id="lblTerpilih">0 dipilih</span>
+      <select id="bulkStatusSelect" style="padding:6px 8px;font-size:12px">
+        <option value="">-- Ubah Status Terpilih Ke --</option>
+        <option value="Pending">Pending</option>
+        <option value="Lunas">Lunas</option>
+        <option value="Dikirim">Dikirim</option>
+        <option value="Refund">Refund</option>
+        <option value="Cancel">Cancel</option>
+      </select>
+      <button class="btn-bulk" onclick="terapkanBulkStatus()">Terapkan</button>
+    </div>
+
     <table>
       <thead>
         <tr>
+          <th class="col-check no-print"><input type="checkbox" id="chkAll" onchange="togglePilihSemua(this.checked)" title="Pilih Semua" /></th>
           <th>#</th>
           <th>Lot</th>
           <th>Supplier</th>
@@ -111,13 +144,13 @@
   </div>
 
   <script>
+    const DAFTAR_STATUS = ['Pending', 'Lunas', 'Dikirim', 'Refund', 'Cancel'];
     let allData = [];
 
     function rupiah(n) {
       return 'Rp' + Number(n || 0).toLocaleString('id-ID');
     }
 
-    // Ambil kode supplier dari field supplier atau dari akhir nama lot (contoh: Lot-1-B -> B)
     function getSupplier(item) {
       if (item.supplier) return String(item.supplier).toUpperCase();
       const m = String(item.lot || '').match(/-([A-Za-z0-9]+)$/);
@@ -125,7 +158,7 @@
     }
 
     async function muatData() {
-      const res = await fetch('/api/rekap');
+      const res = await fetch('/api/rekap?t=' + Date.now());
       const json = await res.json();
       allData = Array.isArray(json) ? json : [];
       isiDropdownSupplier();
@@ -142,12 +175,72 @@
     }
 
     async function ubahStatus(idxAsli, statusBaru) {
+      if (!statusBaru) return;
       allData[idxAsli].status = statusBaru;
       await fetch('/api/rekap/update', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ index: idxAsli, status: statusBaru })
       });
+      render();
+    }
+
+    async function ubahStatusGrup(idxs, statusBaru) {
+      if (!statusBaru || !Array.isArray(idxs) || idxs.length === 0) return;
+      for (const idx of idxs) {
+        allData[idx].status = statusBaru;
+        await fetch('/api/rekap/update', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ index: idx, status: statusBaru })
+        });
+      }
+      render();
+    }
+
+    function togglePilihSemua(checked) {
+      document.querySelectorAll('.row-chk').forEach(c => { c.checked = checked; });
+      updateLabelTerpilih();
+    }
+
+    function updateLabelTerpilih() {
+      const checkedBoxes = [...document.querySelectorAll('.row-chk:checked')];
+      const lbl = document.getElementById('lblTerpilih');
+      if (lbl) lbl.textContent = checkedBoxes.length + ' dipilih';
+    }
+
+    async function terapkanBulkStatus() {
+      const statusBaru = document.getElementById('bulkStatusSelect').value;
+      if (!statusBaru) {
+        alert('Pilih status baru dulu pada dropdown bulk.');
+        return;
+      }
+      const checkedBoxes = [...document.querySelectorAll('.row-chk:checked')];
+      if (checkedBoxes.length === 0) {
+        alert('Centang minimal 1 baris / pemenang terlebih dahulu.');
+        return;
+      }
+      const idxsUnik = new Set();
+      checkedBoxes.forEach(cb => {
+        String(cb.dataset.idxs || '').split(',').forEach(s => {
+          const n = parseInt(s, 10);
+          if (!isNaN(n)) idxsUnik.add(n);
+        });
+      });
+      const idxs = [...idxsUnik];
+      if (!confirm('Ubah status ' + idxs.length + ' lot terpilih menjadi "' + statusBaru + '"?')) return;
+
+      for (const idx of idxs) {
+        allData[idx].status = statusBaru;
+        await fetch('/api/rekap/update', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ index: idx, status: statusBaru })
+        });
+      }
+      document.getElementById('bulkStatusSelect').value = '';
+      const chkAll = document.getElementById('chkAll');
+      if (chkAll) chkAll.checked = false;
       render();
     }
 
@@ -159,19 +252,11 @@
         .filter(r => (sup === 'ALL' || r.sup === sup) && (st === 'ALL' || r.status === st));
     }
 
-    async function ubahStatusGrup(idxs, statusBaru) {
-      if (!statusBaru || !Array.isArray(idxs) || idxs.length === 0) return;
-      for (const idx of idxs) {
-        if (typeof ubahStatus === 'function') {
-          await ubahStatus(idx, statusBaru);
-        }
-      }
-    }
-
     function _getHargaItem(it) {
       const n = Number(it.amount ?? it.harga ?? it.price ?? it.nominal ?? it.bid ?? it.total ?? 0);
       return (n > 0 && n < 1000) ? n * 1000 : n;
     }
+
     function _getQtyItem(it) {
       return Math.max(1, Number(it.qty || 1));
     }
@@ -179,26 +264,44 @@
     function render() {
       const rows = getFiltered();
       const gabungMode = document.getElementById('chkGabungPemenang')?.checked;
+      const pct = Math.max(0, Math.min(100, Number(document.getElementById('komisiPct').value || 0)));
+      document.getElementById('lblPct').textContent = pct;
+
       let totalEkorAll = 0;
+      let omzet = 0;
+      let totalRefund = 0;
       for (const r of rows) {
-        if (r.status !== 'Cancel') totalEkorAll += _getQtyItem(r.item);
+        const h = _getHargaItem(r.item);
+        if (r.status === 'Refund') {
+          totalRefund += h;
+        } else if (r.status !== 'Cancel') {
+          omzet += h;
+          totalEkorAll += _getQtyItem(r.item);
+        }
       }
       const lblEkor = document.getElementById('lblTotalEkor');
       if (lblEkor) lblEkor.textContent = 'Total Ikan: ' + totalEkorAll + ' ekor';
 
+      const komisi = Math.round(omzet * (pct / 100));
+      const bersih = omzet - komisi;
+      document.getElementById('sumOmzet').textContent = rupiah(omzet);
+      document.getElementById('sumRefund').textContent = rupiah(totalRefund);
+      document.getElementById('sumKomisi').textContent = rupiah(komisi);
+      document.getElementById('sumBersih').textContent = rupiah(bersih);
+
+      const chkAll = document.getElementById('chkAll');
+      if (chkAll) chkAll.checked = false;
+
+      const tbody = document.getElementById('tbody');
+
       if (gabungMode) {
-        const pct = Math.max(0, Math.min(100, Number(document.getElementById('komisiPct').value || 0)));
-        document.getElementById('lblPct').textContent = pct;
         const mapWin = new Map();
-        let omzet = 0;
         for (const r of rows) {
-          if (r.status === 'Cancel') continue;
           const uid = String(r.item.winner || r.item.user || '-').replace(/^@/, '');
           const key = uid.toLowerCase();
           const h = _getHargaItem(r.item);
           const q = _getQtyItem(r.item);
           const rb = h >= 1000 ? Math.round(h / 1000) : h;
-          omzet += h;
           if (!mapWin.has(key)) {
             mapWin.set(key, {
               uid,
@@ -212,84 +315,78 @@
             });
           }
           const g = mapWin.get(key);
-          g.totalHarga += h;
-          g.totalQty += q;
+          if (r.status !== 'Cancel') {
+            g.totalHarga += h;
+            g.totalQty += q;
+          }
           g.lots.push((r.item.lot || '-') + ' (' + rb + '/' + q + ')');
           g.sups.add(r.sup || getSupplier(r.item) || '-');
           g.statuses.add(r.status);
           g.idxs.push(r.idx);
         }
-        const tbody = document.getElementById('tbody');
         const listG = [...mapWin.values()];
         tbody.innerHTML = listG.map((g, i) => {
-          const stText = [...g.statuses].join(', ');
           const totRb = g.totalHarga >= 1000 ? Math.round(g.totalHarga / 1000) : g.totalHarga;
-          return '<tr>' +
+          const allCancel = g.statuses.size === 1 && g.statuses.has('Cancel');
+          const allRefund = g.statuses.size === 1 && g.statuses.has('Refund');
+          const cls = allCancel ? 'row-cancel' : (allRefund ? 'row-refund' : '');
+          return '<tr class="' + cls + '">' +
+            '<td class="col-check no-print"><input type="checkbox" class="row-chk" data-idxs="' + g.idxs.join(',') + '" onchange="updateLabelTerpilih()" /></td>' +
             '<td>' + (i + 1) + '</td>' +
             '<td><strong>' + g.lots.join('<br>') + '</strong></td>' +
             '<td>' + [...g.sups].join(', ') + '</td>' +
-            '<td><strong>' + g.nick + '</strong><br><small style="color:#94a3b8">@' + g.uid + ' ? ' + totRb + '/' + g.totalQty + ' (' + g.totalQty + ' ekor)</small></td>' +
-            '<td><strong>Rp' + g.totalHarga.toLocaleString('id-ID') + '</strong></td>' +
+            '<td><strong>' + g.nick + '</strong><br><small style="color:#94a3b8">@' + g.uid + ' • ' + totRb + '/' + g.totalQty + ' (' + g.totalQty + ' ekor)</small></td>' +
+            '<td><strong>' + rupiah(g.totalHarga) + '</strong></td>' +
             '<td><select class="status-select" onchange="ubahStatusGrup([' + g.idxs.join(',') + '], this.value)">' +
-            ['Pending', 'Lunas', 'Cancel'].map(s => {
+            DAFTAR_STATUS.map(s => {
               const selected = (g.statuses.size === 1 && g.statuses.has(s)) ? ' selected' : '';
               return '<option value="' + s + '"' + selected + '>' + s + '</option>';
             }).join('') +
             (g.statuses.size > 1 ? '<option value="" selected disabled>Campuran</option>' : '') +
             '</select></td>' +
             '</tr>';
-        }).join('');
-        const omzetEl = document.getElementById('totOmzet');
-        if (omzetEl) omzetEl.textContent = 'Rp' + omzet.toLocaleString('id-ID');
-        const komisiEl = document.getElementById('totKomisi');
-        if (komisiEl) komisiEl.textContent = 'Rp' + Math.round(omzet * pct / 100).toLocaleString('id-ID');
+        }).join('') || '<tr><td colspan="7" style="text-align:center;color:#94a3b8;">Belum ada data.</td></tr>';
+        updateLabelTerpilih();
         return;
       }
-      const pct = Math.max(0, Math.min(100, Number(document.getElementById('komisiPct').value || 0)));
-      document.getElementById('lblPct').textContent = pct;
 
-      let omzet = 0;
-      const tbody = document.getElementById('tbody');
       tbody.innerHTML = rows.map((r, i) => {
-        const harga = ((Number(r.item.amount ?? r.item.harga ?? r.item.price ?? r.item.nominal ?? r.item.bid ?? r.item.total ?? 0) > 0 && Number(r.item.amount ?? r.item.harga ?? r.item.price ?? r.item.nominal ?? r.item.bid ?? r.item.total ?? 0) < 1000) ? Number(r.item.amount ?? r.item.harga ?? r.item.price ?? r.item.nominal ?? r.item.bid ?? r.item.total ?? 0) * 1000 : Number(r.item.amount ?? r.item.harga ?? r.item.price ?? r.item.nominal ?? r.item.bid ?? r.item.total ?? 0));
-        if (r.status !== 'Cancel') omzet += harga;
-        const cls = r.status === 'Cancel' ? 'row-cancel' : '';
+        const harga = _getHargaItem(r.item);
+        const cls = r.status === 'Cancel' ? 'row-cancel' : (r.status === 'Refund' ? 'row-refund' : '');
+        const uid = (r.item.winner || r.item.user || '-').replace(/^@/, '');
+        const nick = (r.item.nick || r.item.nickname || '').trim();
+        const namaHtml = (nick && uid !== '-' && nick.toLowerCase() !== uid.toLowerCase())
+          ? '<td><b>' + nick + '</b><br><span style="font-size:11px;opacity:0.7">@' + uid + '</span></td>'
+          : '<td>' + uid + '</td>';
+
         return '<tr class="' + cls + '">' +
+          '<td class="col-check no-print"><input type="checkbox" class="row-chk" data-idxs="' + r.idx + '" onchange="updateLabelTerpilih()" /></td>' +
           '<td>' + (i + 1) + '</td>' +
           '<td>' + (r.item.lot || '-') + '</td>' +
           '<td>' + r.sup + '</td>' +
-          (() => {
-            const uid = (r.item.winner || r.item.user || '-').replace(/^@/, '');
-            const nick = (r.item.nick || r.item.nickname || '').trim();
-            if (nick && uid !== '-' && nick.toLowerCase() !== uid.toLowerCase()) {
-              return '<td><b>' + nick + '</b><br><span style="font-size:11px;opacity:0.7">@' + uid + '</span></td>';
-            }
-            return '<td>' + uid + '</td>';
-          })() +
+          namaHtml +
           '<td>' + rupiah(harga) + '</td>' +
           '<td><select class="status-select" onchange="ubahStatus(' + r.idx + ', this.value)">' +
-            ['Pending', 'Lunas', 'Cancel'].map(s =>
+            DAFTAR_STATUS.map(s =>
               '<option value="' + s + '"' + (r.status === s ? ' selected' : '') + '>' + s + '</option>'
             ).join('') +
           '</select></td>' +
         '</tr>';
-      }).join('') || '<tr><td colspan="6" style="text-align:center;color:#94a3b8;">Belum ada data.</td></tr>';
-
-      const komisi = Math.round(omzet * (pct / 100));
-      const bersih = omzet - komisi;
-      document.getElementById('sumOmzet').textContent = rupiah(omzet);
-      document.getElementById('sumKomisi').textContent = rupiah(komisi);
-      document.getElementById('sumBersih').textContent = rupiah(bersih);
+      }).join('') || '<tr><td colspan="7" style="text-align:center;color:#94a3b8;">Belum ada data.</td></tr>';
+      updateLabelTerpilih();
     }
 
     function salinWA() {
       const rows = getFiltered().filter(r => r.status !== 'Cancel');
       const sup = document.getElementById('filterSupplier').value;
+      const stFilter = document.getElementById('filterStatus').value;
       const pct = Number(document.getElementById('komisiPct').value || 0);
       let omzet = 0;
+      let totalRefund = 0;
       const detail = rows.map((r, i) => {
-        const h = ((Number(r.item.amount ?? r.item.harga ?? r.item.price ?? r.item.nominal ?? r.item.bid ?? r.item.total ?? 0) > 0 && Number(r.item.amount ?? r.item.harga ?? r.item.price ?? r.item.nominal ?? r.item.bid ?? r.item.total ?? 0) < 1000) ? Number(r.item.amount ?? r.item.harga ?? r.item.price ?? r.item.nominal ?? r.item.bid ?? r.item.total ?? 0) * 1000 : Number(r.item.amount ?? r.item.harga ?? r.item.price ?? r.item.nominal ?? r.item.bid ?? r.item.total ?? 0));
-        omzet += h;
+        const h = _getHargaItem(r.item);
+        if (r.status === 'Refund') totalRefund += h;
+        else omzet += h;
         const _uid = (r.item.winner || r.item.user || '-').replace(/^@/, '');
         const _nick = (r.item.nick || r.item.nickname || '').trim();
         const _labelNama = (_nick && _uid !== '-' && _nick.toLowerCase() !== _uid.toLowerCase()) ? (_nick + ' @' + _uid) : _uid;
@@ -303,9 +400,10 @@
       const teks =
 '*LAPORAN LELANG KIRANA MOLLY*\n' +
 'Tanggal: ' + tgl + '\n' +
-'Supplier: ' + sup + '\n\n' +
+'Supplier: ' + sup + ' | Filter Status: ' + stFilter + '\n\n' +
 detail + '\n\n' +
-'Total Omzet: ' + rupiah(omzet) + '\n' +
+'Total Omzet (Selain Refund/Cancel): ' + rupiah(omzet) + '\n' +
+(totalRefund > 0 ? 'Catatan Refund: ' + rupiah(totalRefund) + '\n' : '') +
 'Potongan Komisi (' + pct + '%): -' + rupiah(komisi) + '\n' +
 '*Bersih Diterima: ' + rupiah(bersih) + '*';
 
@@ -318,75 +416,75 @@ detail + '\n\n' +
 
     muatData();
   </script>
-<script>
-let __arsipList = [];
-async function muatDaftarArsip() {
-  try {
-    const res = await fetch('/api/arsip?t=' + Date.now());
-    __arsipList = await res.json();
-    const sel = document.getElementById('filterSesi');
-    if (!sel) return;
-    const prev = sel.value || 'ACTIVE';
-    sel.innerHTML = '<option value="ACTIVE">Sesi Aktif (Berjalan)</option>' +
-      (__arsipList || []).map(a => '<option value="' + a.id + '">' + a.name + ' (' + a.count + ' lot)</option>').join('');
-    sel.value = (__arsipList.some(a => a.id === prev) || prev === 'ACTIVE') ? prev : 'ACTIVE';
-  } catch (e) {}
-}
-async function gantiSesi() {
-  const sel = document.getElementById('filterSesi');
-  const btn = document.getElementById('btnHapusArsip');
-  if (!sel) return;
-  const val = sel.value;
-  if (val === 'ACTIVE') {
-    if (btn) btn.style.display = 'none';
-    const bp = document.getElementById('btnPulihkanArsip'); if (bp) bp.style.display = 'none';
-    const r = await fetch('/api/rekap?t=' + Date.now());
-    allData = await r.json();
-  } else {
-    if (btn) btn.style.display = 'inline-block';
-    const bp = document.getElementById('btnPulihkanArsip'); if (bp) bp.style.display = 'inline-block';
-    const found = __arsipList.find(a => a.id === val);
-    allData = found ? (found.items || []) : [];
-  }
-  isiDropdownSupplier();
-  if (typeof render === 'function') render();
-}
-async function pulihkanArsipTerpilih() {
-  const sel = document.getElementById('filterSesi');
-  if (!sel || sel.value === 'ACTIVE') return;
-  const found = __arsipList.find(a => a.id === sel.value);
-  if (!confirm('Pulihkan "' + (found ? found.name : '') + '" ke Sesi Aktif (menimpa data aktif saat ini)?')) return;
-  const res = await fetch('/api/arsip/pulihkan', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ id: sel.value })
-  });
-  const d = await res.json();
-  if (d.ok) {
-    alert('Berhasil dipulihkan: ' + d.name + ' (' + d.count + ' lot).');
-    sel.value = 'ACTIVE';
-    await gantiSesi();
-  } else {
-    alert('Gagal memulihkan: ' + (d.error || 'Error'));
-  }
-}
-async function hapusArsipTerpilih() {
-  const sel = document.getElementById('filterSesi');
-  if (!sel || sel.value === 'ACTIVE') return;
-  const found = __arsipList.find(a => a.id === sel.value);
-  const jawab = prompt('Hapus arsip permanen "' + (found ? found.name : '') + '"?\n\nKetik HAPUS untuk konfirmasi:');
-  if (jawab !== 'HAPUS') return;
-  await fetch('/api/arsip/hapus', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ id: sel.value })
-  });
-  sel.value = 'ACTIVE';
-  await muatDaftarArsip();
-  await gantiSesi();
-}
-setTimeout(muatDaftarArsip, 400);
-setTimeout(isiDropdownSupplier, 600);
-</script>
+  <script>
+    let __arsipList = [];
+    async function muatDaftarArsip() {
+      try {
+        const res = await fetch('/api/arsip?t=' + Date.now());
+        __arsipList = await res.json();
+        const sel = document.getElementById('filterSesi');
+        if (!sel) return;
+        const prev = sel.value || 'ACTIVE';
+        sel.innerHTML = '<option value="ACTIVE">Sesi Aktif (Berjalan)</option>' +
+          (__arsipList || []).map(a => '<option value="' + a.id + '">' + a.name + ' (' + a.count + ' lot)</option>').join('');
+        sel.value = (__arsipList.some(a => a.id === prev) || prev === 'ACTIVE') ? prev : 'ACTIVE';
+      } catch (e) {}
+    }
+    async function gantiSesi() {
+      const sel = document.getElementById('filterSesi');
+      const btn = document.getElementById('btnHapusArsip');
+      if (!sel) return;
+      const val = sel.value;
+      if (val === 'ACTIVE') {
+        if (btn) btn.style.display = 'none';
+        const bp = document.getElementById('btnPulihkanArsip'); if (bp) bp.style.display = 'none';
+        const r = await fetch('/api/rekap?t=' + Date.now());
+        allData = await r.json();
+      } else {
+        if (btn) btn.style.display = 'inline-block';
+        const bp = document.getElementById('btnPulihkanArsip'); if (bp) bp.style.display = 'inline-block';
+        const found = __arsipList.find(a => a.id === val);
+        allData = found ? (found.items || []) : [];
+      }
+      isiDropdownSupplier();
+      if (typeof render === 'function') render();
+    }
+    async function pulihkanArsipTerpilih() {
+      const sel = document.getElementById('filterSesi');
+      if (!sel || sel.value === 'ACTIVE') return;
+      const found = __arsipList.find(a => a.id === sel.value);
+      if (!confirm('Pulihkan "' + (found ? found.name : '') + '" ke Sesi Aktif (menimpa data aktif saat ini)?')) return;
+      const res = await fetch('/api/arsip/pulihkan', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: sel.value })
+      });
+      const d = await res.json();
+      if (d.ok) {
+        alert('Berhasil dipulihkan: ' + d.name + ' (' + d.count + ' lot).');
+        sel.value = 'ACTIVE';
+        await gantiSesi();
+      } else {
+        alert('Gagal memulihkan: ' + (d.error || 'Error'));
+      }
+    }
+    async function hapusArsipTerpilih() {
+      const sel = document.getElementById('filterSesi');
+      if (!sel || sel.value === 'ACTIVE') return;
+      const found = __arsipList.find(a => a.id === sel.value);
+      const jawab = prompt('Hapus arsip permanen "' + (found ? found.name : '') + '"?\n\nKetik HAPUS untuk konfirmasi:');
+      if (jawab !== 'HAPUS') return;
+      await fetch('/api/arsip/hapus', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: sel.value })
+      });
+      sel.value = 'ACTIVE';
+      await muatDaftarArsip();
+      await gantiSesi();
+    }
+    setTimeout(muatDaftarArsip, 400);
+    setTimeout(isiDropdownSupplier, 600);
+  </script>
 </body>
 </html>
