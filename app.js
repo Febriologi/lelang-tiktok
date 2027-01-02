@@ -2249,7 +2249,7 @@ function safeClearWinners(){
   }
   const jawab = prompt('PERINGATAN: Semua riwayat pemenang sesi ini akan dikosongkan! Ketik HAPUS (huruf besar) untuk konfirmasi:');
   if (jawab !== 'HAPUS') return alert('Dibatalkan. Data pemenang tetap aman.');
-  safeClearWinners();
+  socket.emit('clear_winners');
 }
 
 function archiveSession(){
@@ -3648,6 +3648,9 @@ try {
   });
   app.post('/api/rekap/clear', (req, res) => {
     rekapStore.clearRekap();
+    winnerHistory = [];
+    saveWinners();
+    broadcastState();
     res.json({ ok: true, count: 0 });
   });
 } catch (err) {
