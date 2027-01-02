@@ -1,4 +1,4 @@
-﻿const { default: makeWASocket, useMultiFileAuthState, DisconnectReason, downloadMediaMessage } = require('@whiskeysockets/baileys');
+const { default: makeWASocket, useMultiFileAuthState, DisconnectReason, downloadMediaMessage } = require('@whiskeysockets/baileys');
 const pino = require('pino');
 const fs = require('fs');
 const path = require('path');
@@ -410,7 +410,7 @@ async function startWaBot() {
               cLunas++;
               totalLunas += hrg;
               ekorLunas += qty;
-              daftarLunas.push(`? ${lotName} ${rb}/${qty} ? @${uid} (Rp${hrg.toLocaleString('id-ID')})`);
+              daftarLunas.push(`\u2022 ${lotName} ${rb}/${qty} \u2014 @${uid} (Rp${hrg.toLocaleString('id-ID')})`);
             } else if (st === 'cancel' || st === 'batal') {
               cCancel++;
             } else {
@@ -422,9 +422,9 @@ async function startWaBot() {
           let balasanRekap =
 `*REKAP CEPAT LELANG*
 Total Data Lot: ${listWin.length}
-? Lunas: ${cLunas} lot (Rp${totalLunas.toLocaleString('id-ID')} | ${ekorLunas} ekor)
-? Pending: ${cPending} lot (${ekorPending} ekor)
-? Cancel: ${cCancel} lot`;
+\u2705 Lunas: ${cLunas} lot (Rp${totalLunas.toLocaleString('id-ID')} | ${ekorLunas} ekor)
+\u23F3 Pending: ${cPending} lot (${ekorPending} ekor)
+\u274C Cancel: ${cCancel} lot`;
 
           if (daftarLunas.length > 0) {
             balasanRekap += `\n\n*RINCIAN LUNAS:*\n` + daftarLunas.join('\n');
@@ -440,7 +440,7 @@ Total Data Lot: ${listWin.length}
             userState.clear();
             draftAlamat.clear();
             Object.keys(pilihanAkunPending).forEach(k => delete pilihanAkunPending[k]);
-            await sock.sendMessage(pengirim, { text: '? Semua sesi pembeli berhasil di-reset ke IDLE.' });
+            await sock.sendMessage(pengirim, { text: '\u2705 Semua sesi pembeli berhasil di-reset ke IDLE.' });
             return;
           }
           const num = arg.replace(/[^0-9]/g, '');
@@ -452,7 +452,7 @@ Total Data Lot: ${listWin.length}
           userState.delete(jidTarget);
           draftAlamat.delete(jidTarget);
           delete pilihanAkunPending[jidTarget];
-          await sock.sendMessage(pengirim, { text: `? Sesi *${num}* berhasil di-reset ke IDLE.` });
+          await sock.sendMessage(pengirim, { text: `\u2705 Sesi *${num}* berhasil di-reset ke IDLE.` });
           return;
         }
 
@@ -475,9 +475,9 @@ Total Data Lot: ${listWin.length}
           }
           if (diubah.length > 0) {
             fs.writeFileSync(winPath, JSON.stringify(listWin, null, 2), 'utf8');
-            await sock.sendMessage(pengirim, { text: `? Berhasil diubah ke *Lunas* (${diubah.length} lot):\n${diubah.join(', ')}` });
+            await sock.sendMessage(pengirim, { text: `\u2705 Berhasil diubah ke *Lunas* (${diubah.length} lot):\n${diubah.join(', ')}` });
           } else {
-            await sock.sendMessage(pengirim, { text: `?? Tidak ditemukan lot/uniqueId yang cocok dengan "${target}".` });
+            await sock.sendMessage(pengirim, { text: `\u26A0\uFE0F Tidak ditemukan lot/uniqueId yang cocok dengan "${target}".` });
           }
           return;
         }
@@ -708,19 +708,19 @@ Tetap lanjut kirim *Nama Penerima, No HP, dan Alamat Lengkap (Kec/Kota)* ya Kak 
         if (!username) return;
         let usernameDipakai = username;
         let catatanTypo = '';
-let hasil = buatRincianTagihan(usernameDipakai);
+        let hasil = buatRincianTagihan(usernameDipakai);
         if (!hasil || !hasil.found) {
           const cocok = cariNamaMirip(usernameDipakai);
           if (cocok && cocok.mirip) {
             usernameDipakai = cocok.nama;
             hasil = buatRincianTagihan(usernameDipakai);
-            catatanTypo = `(Menampilkan data untuk *${usernameDipakai}* ? dikoreksi otomatis dari "${username}")\n\n`;
+            catatanTypo = `(Menampilkan data untuk *${usernameDipakai}* \u2014 dikoreksi otomatis dari "${username}")\n\n`;
           }
         }
         if (hasil.found && hasil.multiple) {
           pilihanAkunPending[pengirim] = hasil.pilihan;
           const daftarTeks = hasil.pilihan.map((p, idx) =>
-            `${idx + 1}. *${p.nick}* (@${p.user}) ? ${p.lots}`
+            `${idx + 1}. *${p.nick}* (@${p.user}) \u2014 ${p.lots}`
           ).join('\n');
           await sock.sendMessage(pengirim, {
             text: `Ada beberapa akun TikTok dengan nama mirip:\n\n${daftarTeks}\n\nBalas dengan *angka* (misal: *1* atau *2*) sesuai akun Kakak ya!`
@@ -740,7 +740,7 @@ let hasil = buatRincianTagihan(usernameDipakai);
       // 2. Pembeli mengirim Screenshot (gambar)
       if (isImage) {
         await sock.sendMessage(pengirim, {
-          react: { text: '👍', key: msg.key }
+          react: { text: '\uD83D\uDC4D', key: msg.key }
         });
 
         // A. Jika SUDAH kirim alamat -> jempol + kirim ulang rekap total terbaru
@@ -837,7 +837,7 @@ Ongkir: ${ongkir && ongkir.ok ? 'Rp' + ongkir.price.toLocaleString('id-ID') : 'C
           if (hasil.found && hasil.multiple) {
             pilihanAkunPending[pengirim] = { list: hasil.pilihan, ongkir: ongkir };
             const daftarTeks = hasil.pilihan.map((p, idx) =>
-              `${idx + 1}. *${p.nick}* (@${p.user}) ? ${p.lots}`
+              `${idx + 1}. *${p.nick}* (@${p.user}) \u2014 ${p.lots}`
             ).join('\n');
             await sock.sendMessage(pengirim, {
               text: `Ada beberapa akun TikTok dengan nama mirip:\n\n${daftarTeks}\n\nBalas dengan *angka* (misal: *1* atau *2*) sesuai akun Kakak ya!`
@@ -864,7 +864,7 @@ Ongkir: ${ongkir && ongkir.ok ? 'Rp' + ongkir.price.toLocaleString('id-ID') : 'C
       if (current.stage === 'IDLE' && !isImage && teks.length > 0) {
         userState.set(pengirim, { stage: 'WELCOME_SENT', username: '', lastPromptAt: now, lastRemindAt: now });
         const sapaanAwal =
-`Halo Kak! Selamat datang di *Kirana Molly* ??
+`Halo Kak! Selamat datang di *Kirana Molly* \uD83D\uDC1F\uD83D\uDC4B
 Untuk konfirmasi kemenangan lelang & hitung ongkir dari Salatiga, silakan balas dengan format berikut:
 
 Nama TikTok: 
