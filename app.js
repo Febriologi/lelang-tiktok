@@ -218,7 +218,11 @@ function processComment(uniqueId, nickname, commentText) {
   if (/^ob$/i.test(cleaned)) {
     val = auction.ob;
   } else {
-    const cleanBid = cleaned.replace(/^(ob|nb|bid|gas|masuk)\s*[:=-]?\s*/i, '');
+    const cleanBidRaw = cleaned.replace(/^(ob|nb|bid|gas|masuk)\s*[:=-]?\s*/i, '').trim();
+    // Konversi shorthand titik/huruf o: 5. -> 50, 1.. -> 100, 5o -> 50, 1oo -> 100
+    const cleanBid = /^(\d+)([.o]+)$/i.test(cleanBidRaw)
+      ? cleanBidRaw.replace(/[.o]/gi, '0')
+      : cleanBidRaw;
     const match = cleanBid.match(/^(\d+(?:[.,]\d{3})*|\d+(?:[.,]\d+)?)\s*(k|rb|ribu)?$/i);
     if (!match) return;
     let rawNum = match[1];
