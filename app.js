@@ -165,6 +165,14 @@ function startTimer() {
           clearInterval(timerInterval);
           console.log('[FASE] Lelang Selesai');
           pushChatMarker('close', 'CLOSE');
+          if (auction.highestBid > 0 && auction.highestBidder && auction.highestBidder !== '-') {
+            io.emit('winner_popup', {
+              winner: auction.highestBidder,
+              username: auction.highestUsername || '',
+              bid: auction.highestBid,
+              title: auction.title || 'LELANG SELESAI'
+            });
+          }
         }
       }
       broadcastState();
@@ -3509,6 +3517,87 @@ body.overlay-mode .ov-chat {
 })();
 </script>
 
+<style>
+#winnerPopup {
+  display: none;
+  position: fixed;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%) scale(0.85);
+  z-index: 99999;
+  min-width: 340px;
+  max-width: 90vw;
+  padding: 24px 32px;
+  border-radius: 18px;
+  background: linear-gradient(145deg, rgba(15,23,42,0.96), rgba(30,41,59,0.96));
+  border: 2px solid #facc15;
+  box-shadow: 0 0 40px rgba(250,204,21,0.45);
+  color: #fff;
+  text-align: center;
+  font-family: system-ui, -apple-system, sans-serif;
+  opacity: 0;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  pointer-events: none;
+}
+body.overlay-mode #winnerPopup.show {
+  display: block;
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+#winnerPopup .wp-badge {
+  display: inline-block;
+  background: #facc15;
+  color: #0f172a;
+  font-weight: 900;
+  font-size: 13px;
+  letter-spacing: 1px;
+  padding: 4px 14px;
+  border-radius: 999px;
+  margin-bottom: 10px;
+}
+#winnerPopup .wp-name {
+  font-size: 28px;
+  font-weight: 900;
+  color: #fef08a;
+  line-height: 1.2;
+}
+#winnerPopup .wp-user {
+  font-size: 14px;
+  color: #94a3b8;
+  margin-top: 2px;
+}
+#winnerPopup .wp-bid {
+  font-size: 38px;
+  font-weight: 900;
+  color: #4ade80;
+  margin-top: 10px;
+}
+</style>
+<div id="winnerPopup">
+  <div class="wp-badge">SOLD! PEMENANG</div>
+  <div class="wp-name" id="wpName">-</div>
+  <div class="wp-user" id="wpUser"></div>
+  <div class="wp-bid" id="wpBid">0</div>
+</div>
+<script>
+(function(){
+  if (typeof socket === 'undefined') return;
+  let wpTimer = null;
+  socket.on('winner_popup', function(d) {
+    const el = document.getElementById('winnerPopup');
+    if (!el || !d) return;
+    document.getElementById('wpName').textContent = d.winner || '-';
+    document.getElementById('wpUser').textContent = d.username ? ('@' + d.username.replace(/^@/, '')) : '';
+    document.getElementById('wpBid').textContent = d.bid || 0;
+    el.style.display = 'block';
+    requestAnimationFrame(() => el.classList.add('show'));
+    if (wpTimer) clearTimeout(wpTimer);
+    wpTimer = setTimeout(() => {
+      el.classList.remove('show');
+      setTimeout(() => { el.style.display = 'none'; }, 280);
+    }, 5500);
+  });
+})();
+</script>
 </body>
 </html>`);
 });
